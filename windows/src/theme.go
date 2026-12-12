@@ -14,6 +14,8 @@ type Theme struct {
 }
 
 var THEMES = []Theme{
+	{"auto", "Match Windows", true, 0x11161d, 0xe8ecf1, 0x9aa6b2, 0x2b3440, 0x18202a, 0x0e1a2e, 0xe8ecf1, 0xff6b5e, 0xffd166, 0x3a2428, 0xe8ecf1},
+	{"night", "Night", true, 0x11161d, 0xe8ecf1, 0x9aa6b2, 0x2b3440, 0x18202a, 0x0e1a2e, 0xe8ecf1, 0xff6b5e, 0xffd166, 0x3a2428, 0xe8ecf1},
 	{"wall", "Wall chart", false, 0xffffff, 0x16191d, 0x5d6670, 0xd9dde2, 0xf3f4f6, 0x1f3a68, 0xffffff, 0xc8322a, 0xffd166, 0xfbe1e3, 0x16191d},
 	{"plain", "Plain paper", false, 0xffffff, 0x111111, 0x666666, 0xe2e2e2, 0xf5f5f5, 0xffffff, 0x111111, 0x0057d9, 0x0057d9, 0xfde2e2, 0x111111},
 	{"notebook", "Lab notebook", false, 0xf4f6f3, 0x1d2420, 0x5f6b63, 0xd5dbd4, 0xe9ede8, 0x234d3c, 0xf4f6f3, 0x1f6fb2, 0xe9c46a, 0xf6dede, 0x1d2420},
@@ -162,7 +164,7 @@ type Settings struct {
 	Recent []string `json:"recent"`
 }
 
-var DEFS = Settings{"wall", "classic", "viridis", "mode", "none", true, true, true, true, "eng", "theme", "theme", "cat", false, "tabs", "all", nil, nil}
+var DEFS = Settings{"night", "classic", "viridis", "mode", "none", true, true, true, true, "eng", "theme", "theme", "cat", false, "tabs", "all", nil, nil}
 
 func cfgPath() string {
 	d, err := os.UserConfigDir()

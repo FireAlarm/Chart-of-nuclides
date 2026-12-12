@@ -9,10 +9,12 @@ import (
 )
 
 var (
-	user32   = syscall.NewLazyDLL("user32.dll")
-	gdi32    = syscall.NewLazyDLL("gdi32.dll")
-	kernel32 = syscall.NewLazyDLL("kernel32.dll")
-	dwmapi   = syscall.NewLazyDLL("dwmapi.dll")
+	user32        = syscall.NewLazyDLL("user32.dll")
+	gdi32         = syscall.NewLazyDLL("gdi32.dll")
+	kernel32      = syscall.NewLazyDLL("kernel32.dll")
+	dwmapi        = syscall.NewLazyDLL("dwmapi.dll")
+	advapi32      = syscall.NewLazyDLL("advapi32.dll")
+	pRegGetValueW = advapi32.NewProc("RegGetValueW")
 
 	pRegisterClassExW   = user32.NewProc("RegisterClassExW")
 	pCreateWindowExW    = user32.NewProc("CreateWindowExW")
@@ -27,6 +29,7 @@ var (
 	pGetClientRect      = user32.NewProc("GetClientRect")
 	pLoadCursorW        = user32.NewProc("LoadCursorW")
 	pLoadIconW          = user32.NewProc("LoadIconW")
+	pLoadImageW         = user32.NewProc("LoadImageW")
 	pSetCursor          = user32.NewProc("SetCursor")
 	pSetCapture         = user32.NewProc("SetCapture")
 	pReleaseCapture     = user32.NewProc("ReleaseCapture")
@@ -692,6 +695,12 @@ func wndProc(h, msg, wp, lp uintptr) uintptr {
 			afterInput()
 		}
 		return 0
+	case 0x001A: // WM_SETTINGCHANGE
+		if d := readSysDark(); d != SysDark {
+			SysDark = d
+			app.applyTheme()
+			afterInput()
+		}
 	case WM_TIMER:
 		if app.Tick() {
 			invalidate()
@@ -721,7 +730,19 @@ func wndProc(h, msg, wp, lp uintptr) uintptr {
 	return r
 }
 
+// readSysDark reads Windows' "app mode" (light or dark) from the registry.
+func readSysDark() bool {
+	var v, sz uint32 = 1, 4
+	r, _, _ := pRegGetValueW.Call(0x80000001, uintptr(unsafe.Pointer(u16(`Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`))),
+		uintptr(unsafe.Pointer(u16("AppsUseLightTheme"))), 0x10, 0, uintptr(unsafe.Pointer(&v)), uintptr(unsafe.Pointer(&sz)))
+	if r != 0 {
+		return true
+	}
+	return v == 0
+}
+
 func main() {
+	SysDark = readSysDark()
 	if pSetProcessDPIAware.Find() == nil {
 		pSetProcessDPIAware.Call()
 	}
@@ -740,7 +761,15 @@ func main() {
 	cArrow, _, _ = pLoadCursorW.Call(0, IDC_ARROW)
 	cHand, _, _ = pLoadCursorW.Call(0, IDC_HAND)
 	cMove, _, _ = pLoadCursorW.Call(0, IDC_SIZEALL)
-	icon, _, _ := pLoadIconW.Call(0, IDI_APPLICATION)
+	// icon resource 1 comes from rsrc_windows_amd64.syso (radiation symbol)
+	icon, _, _ := pLoadImageW.Call(inst, 1, 1, iv(app.d(32)), iv(app.d(32)), 0)
+	iconSm, _, _ := pLoadImageW.Call(inst, 1, 1, iv(app.d(16)), iv(app.d(16)), 0)
+	if icon == 0 {
+		icon, _, _ = pLoadIconW.Call(0, IDI_APPLICATION)
+	}
+	if iconSm == 0 {
+		iconSm = icon
+	}
 	cls := u16("ChartOfNuclidesWnd")
 	wc := WNDCLASSEXW{
 		Style:     CS_HREDRAW | CS_VREDRAW,
@@ -749,7 +778,7 @@ func main() {
 		Icon:      icon,
 		Cursor:    cArrow,
 		ClassName: cls,
-		IconSm:    icon,
+		IconSm:    iconSm,
 	}
 	wc.Size = uint32(unsafe.Sizeof(wc))
 	pRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))

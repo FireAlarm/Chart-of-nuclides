@@ -103,6 +103,9 @@ const (
 	TabSimple
 )
 
+// SysDark is set by the platform layer from the system light/dark setting.
+var SysDark = true
+
 var TABNAMES = []string{"Chart", "Decay chains", "Tools", "Stats", "Help"}
 
 func NewApp(sc float64) *App {
@@ -129,9 +132,16 @@ func (a *App) d(v float64) int { return int(math.Round(v * a.sc)) }
 func (a *App) font(px float64, w int) Font { return Font{a.d(px), w} }
 
 func (a *App) applyTheme() {
-	a.T = THEMES[0]
+	want := a.S.Theme
+	if want == "auto" {
+		want = "wall"
+		if SysDark {
+			want = "night"
+		}
+	}
+	a.T = THEMES[1]
 	for _, t := range THEMES {
-		if t.Key == a.S.Theme {
+		if t.Key == want {
 			a.T = t
 		}
 	}
