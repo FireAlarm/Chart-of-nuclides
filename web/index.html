@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chart of nuclides</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nuclides">
+<meta name="theme-color" content="#1f3a68">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11151a);--ink:light-dark(#15181c,#e9ecef);--mute:light-dark(#5b636d,#9aa4ae);--line:light-dark(#dfe3e7,#2a3139);--card:light-dark(#f4f6f8,#1a2027);--acc:light-dark(#0b5d63,#5fc4c9);--pink:light-dark(#fbe3e8,#3a2229)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font,"Barlow"),system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+body{min-height:100vh}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;padding-top:20px;padding-bottom:14px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.tabs{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.tabs{overflow-x:auto;max-width:100%}.tabs button{flex:none;border:0;background:none;padding:10px 13px;border-radius:9px;font-weight:600;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--bg)}
+</style>
+<header><div class="wrap">
+ <button id="hamb" class="hamb" aria-label="Open menu" hidden><i></i><i></i><i></i></button><div><h1>Chart of nuclides</h1><p id="sub">Every nuclide by neutrons (N) and protons (Z). Drag, pinch or scroll to explore; tap a square for details.</p></div>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="tabs" role="tablist"><button role="tab" id="t-chart" aria-selected="true">Chart</button><button role="tab" id="t-chains" aria-selected="false">Decay chains</button><button role="tab" id="t-tools" aria-selected="false">Tools</button><button role="tab" id="t-stats" aria-selected="false">Stats</button><button role="tab" id="t-help" aria-selected="false">Help</button></div><button class="btn" id="simb">Simple view</button><button class="btn" id="setb" aria-expanded="false" aria-controls="setp">Settings</button></div>
+</div></header>
+<nav id="drawer" hidden aria-label="Main menu"><div class="dpanel"><div class="dhead"><b>Chart of nuclides</b><button class="btn" id="dclose" aria-label="Close menu">Close</button></div><div id="dlist"></div></div></nav>
+<style>
+#setp{background:var(--card);border-bottom:1px solid var(--line)}
+#setp .wrap{padding-top:16px;padding-bottom:18px;display:grid;gap:16px}
+#setp h3{margin:0 0 8px;font-size:15px}
+#skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#skins button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px;text-align:left;font-weight:600;font-size:14px;display:grid;gap:6px}
+#skins button[aria-pressed=true]{border-color:var(--acc)}
+.prev{display:flex;gap:4px;padding:8px;border-radius:6px;border:1px solid var(--line)}
+.prev i{width:16px;height:16px;border-radius:3px}
+.prev i:first-child{width:28px}
+.srow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.srow select{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 10px}
+.srow label{display:flex;align-items:center;gap:8px;font-size:15px}
+.srow input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+</style>
+<div id="setp" hidden><div class="wrap">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:18px;margin:0">Settings</h3><button class="btn" id="setx">Done</button></div>
+ <div><h3>Site theme</h3><div id="skins"></div></div>
+ <div class="srow"><label>Navigation <select id="s-nav"><option value="tabs">Tabs across the top</option><option value="side">Side menu (☰)</option></select></label></div>
+ <div class="srow"><label>Font <select id="s-font"><option value="eng">Engineering</option><option value="hum">Humanist</option><option value="serif">Serif</option><option value="mono">Monospace</option><option value="read">Readable</option></select></label><label>Text colour <select id="s-text"><option value="theme">Theme default</option><option value="max">Black / white</option><option value="navy">Navy</option><option value="forest">Forest green</option><option value="burgundy">Burgundy</option><option value="slate">Slate</option><option value="brown">Brown</option></select></label><label>Heading colour <select id="s-head"><option value="theme">Same as text</option><option value="accent">Theme accent</option><option value="navy">Navy</option><option value="red">Red</option><option value="blue">Blue</option><option value="forest">Forest green</option><option value="burgundy">Burgundy</option></select></label></div>
+ <div class="srow"><label>Decay colours <select id="s-pal"><option value="classic">Classic</option><option value="cb">Colour-blind safe</option><option value="pastel">Pastel</option><option value="vivid">Vivid</option></select></label>
+ <label>Half-life palette <select id="s-hpal"><option value="viridis">Viridis</option><option value="inferno">Inferno</option><option value="rainbow">Rainbow</option></select></label></div>
+ <div class="srow"><label><input type="checkbox" id="s-labels"> Labels when zoomed in</label><label><input type="checkbox" id="s-magic"> Magic-number lines</label><label><input type="checkbox" id="s-gaps"> Gaps between squares</label><label><input type="checkbox" id="s-fade"> Fade model estimates</label><button class="btn" id="sreset">Reset to defaults</button></div>
+ <p class="hint" style="margin:0">Settings are remembered in this browser.</p>
+</div></div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
+.bar input,.bar select{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 12px;font-size:16px}
+.bar input{width:150px}
+.btn{height:44px;min-width:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-weight:500}
+.btn.pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.presets{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.presets button{flex:none;height:36px;border:1px solid var(--line);background:none;border-radius:18px;padding:0 12px;font-size:14px}
+#cw{position:relative;height:clamp(360px,62vh,680px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);padding:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;flex:none}
+.hint{font-size:13px;color:var(--mute);margin:0 0 6px}
+#info{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;background:var(--card);border-radius:12px;padding:18px;margin:6px 0 32px}
+@media(min-width:760px){#info{grid-template-columns:220px minmax(0,1fr)}}
+.big{display:flex;align-items:center;gap:14px}
+.tile{width:84px;height:84px;border-radius:10px;display:grid;place-content:center;text-align:center;font-weight:700;font-size:24px;line-height:1.1;flex:none}
+.tile small{display:block;font-size:12px;font-weight:500}
+#info h2{margin:0;font-size:22px;line-height:1.15}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 12px}
+.kv div{background:var(--bg);border-radius:8px;padding:8px 10px}
+.kv b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.modes{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.link{border:0;background:none;color:var(--acc);font-weight:600;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.path{font-size:14px;line-height:1.7}
+</style>
+<main id="p-chart" class="wrap">
+ <div class="bar">
+  <form id="sf" style="display:flex;gap:8px"><input id="q" placeholder="e.g. U-235" aria-label="Find nuclide" autocomplete="off"><button class="btn pri">Find</button></form>
+  <select id="cm" aria-label="Colour by"><optgroup label="Decay data"><option value="mode">Colour: decay mode</option><option value="hl">Colour: half-life</option><option value="ab">Colour: natural abundance</option><option value="eo">Colour: even/odd Z and N</option><option value="nz">Colour: neutron excess N−Z</option></optgroup><optgroup label="Mass model (estimates)"><option value="ba">Colour: binding energy per nucleon</option><option value="qb">Colour: Qβ⁻ value</option><option value="qa">Colour: Qα value</option><option value="sn">Colour: neutron separation Sn</option><option value="sp">Colour: proton separation Sp</option></optgroup></select>
+  <select id="flt" aria-label="Show"></select>
+  <select id="hlt" aria-label="Highlight"><option value="none">Highlight: none</option><option value="z">Isotopes (same Z)</option><option value="n">Isotones (same N)</option><option value="a">Isobars (same A)</option></select>
+  <button class="btn" id="zi" aria-label="Zoom in">+</button><button class="btn" id="zo" aria-label="Zoom out">−</button><button class="btn" id="zr">Whole chart</button>
+ </div>
+ <div class="presets" id="pre"></div>
+ <div id="cw"><canvas id="cv"></canvas></div>
+ <div class="legend" id="lg"></div>
+ <p class="hint">Solid squares use evaluated data for stable nuclides and about 510 important radionuclides (all four natural decay series, fission products, medical and actinide isotopes). Faded squares are physics-model estimates (liquid-drop masses with standard beta, alpha and fission systematics) and are only indicative.</p>
+ <section id="info"></section>
+</main>
+
+<style>
+#ptw{padding:16px 0 4px}
+#pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;min-width:600px}
+#pt button{aspect-ratio:1;border:0;border-radius:5px;background:var(--card);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:15px;line-height:1}
+#pt button small{font-size:9px;font-weight:400;color:var(--mute);margin-bottom:2px}
+#pt button.ro{background:var(--pink)}
+#pt button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+#pt button[aria-pressed=true] small{color:var(--bg)}
+.gap{grid-column:1/-1;height:8px}
+#iso{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0}
+#iso button{height:40px;min-width:52px;border-radius:8px;border:2px solid transparent;font-weight:600;font-size:14px;padding:0 8px}
+#iso button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+#iso button.mdl{opacity:.6}
+.chead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-top:10px}
+.chead h2{margin:0;font-size:clamp(24px,4.5vw,34px);line-height:1.1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stats div{background:var(--card);border-radius:10px;padding:10px 12px}
+.stats b{display:block;font-size:22px;line-height:1.2}
+.stats span{font-size:13px;color:var(--mute)}
+#svw{border:1px solid var(--line);border-radius:12px;padding:6px}
+#steps{display:flex;flex-direction:column;gap:6px;margin:16px 0 40px}
+.lead{font-size:17px;max-width:70ch;margin:10px 0 0}
+.key{background:var(--card);border-radius:10px;padding:10px 14px;margin:12px 0}
+.key summary{cursor:pointer;font-weight:600;min-height:28px}
+.keyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:14px}
+.keyg div{display:grid;gap:4px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:600;font-size:14px;white-space:nowrap}
+.keyg .pill{justify-self:start}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin:12px 0 8px}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:none;border-radius:8px;padding:0 14px;height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.stepper{display:flex;gap:6px;align-items:center}
+#sc{font-size:14px;color:var(--mute);margin-left:6px}
+#sx{background:var(--card);border-left:4px solid var(--acc);border-radius:8px;padding:12px 14px;margin-bottom:10px;line-height:1.6;min-height:96px}
+h3{font-size:20px;margin:24px 0 4px}
+.tl{list-style:none;padding:0;margin:8px 0 16px;display:grid;gap:8px}
+.tl>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;background:var(--card);border-radius:10px;padding:12px;border:2px solid transparent;cursor:pointer}
+.tl>li.on{border-color:var(--acc)}
+.num{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-content:center;font-weight:700;font-size:13px}
+.nrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nrow span{color:var(--mute);font-size:14px}
+.tl p{margin:4px 0 0;font-size:15px}
+.hl{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px}
+.track{flex:1;max-width:320px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.side{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}
+.step{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:10px;padding:10px 12px}
+.step .sw{margin-top:5px}
+.step p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<main id="p-chains" class="wrap" hidden>
+ <div id="ptw" class="scroll"><div id="pt"></div></div>
+ <p class="hint">Pink elements have no stable isotope. Pick an element, then an isotope.</p>
+ <div id="iso"></div>
+ <section id="chain"></section>
+</main>
+
+<style>
+.big4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.big4 b{font-size:clamp(26px,5vw,36px)}
+.bars{display:grid;gap:6px;margin:10px 0 8px}
+.br{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em minmax(0,7em);gap:10px;align-items:center;font-size:14px}
+.br b{text-align:end}.mu{color:var(--mute);font-size:13px}
+.bt{height:14px;background:var(--card);border-radius:4px;overflow:hidden}.bt i{display:block;height:100%;border-radius:4px}
+@media(max-width:520px){.br{grid-template-columns:minmax(0,5.5em) minmax(0,1fr) 5.5em}.br .mu{display:none}}
+.cols{display:flex;align-items:flex-end;gap:1px;height:160px;margin-top:10px;border-bottom:1px solid var(--line)}
+.col{flex:1;height:100%;position:relative}
+.col i,.col b{position:absolute;left:0;right:0;bottom:0;border-radius:2px 2px 0 0}
+.col i{background:color-mix(in srgb,var(--acc) 35%,transparent)}.col b{background:var(--acc)}
+.axis{position:relative;height:18px;font-size:12px;color:var(--mute);margin-top:4px}.axis span{position:absolute;transform:translateX(-50%)}.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.recs{display:grid;gap:8px;margin:10px 0 40px}
+.recs>div{background:var(--card);border-radius:10px;padding:10px 14px}
+.recs span{font-size:13px;color:var(--mute)}
+.grad{display:inline-block;width:140px;height:12px;border-radius:3px}
+.rad{background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.rad h4,#help h4{margin:0 0 6px;font-size:15px}
+.rad .mrow{align-items:flex-start;flex-wrap:nowrap;margin-bottom:6px;font-size:15px}
+.pill.gam{background:none;border:1.5px solid var(--ink);color:var(--ink)}
+.emit{color:var(--mute);font-size:14px!important}
+#help{max-width:820px;padding-bottom:48px}
+#help h2{font-size:clamp(26px,5vw,34px);margin:24px 0 6px;line-height:1.1}
+#help h3{margin-top:30px;padding-top:6px;border-top:1px solid var(--line)}
+#help dl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px;margin:8px 0}
+@media(min-width:640px){#help dl{grid-template-columns:minmax(0,12em) minmax(0,1fr)}}
+#help dt{font-weight:600}#help dd{margin:0 0 8px;color:var(--ink)}
+#help p,#help li{max-width:70ch}
+#figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:10px 0}
+.figp{background:var(--card);border-radius:12px;padding:12px}
+.figp svg{width:100%;height:auto;display:block}
+#figs .hot{cursor:pointer}#figs .hit{fill:transparent}
+#figs rect.hot.on,#figs g.hot.on rect,#figs g.hot.on circle{stroke:var(--acc);stroke-width:3.5}
+#figs line.hot.on{stroke:var(--acc);stroke-opacity:.35}
+#fg2{display:flex;gap:10px;align-items:flex-start}
+.kcard{border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.3;min-width:0;border:1px solid rgba(0,0,0,.25)}
+.kcard.big{flex:1.4;font-size:17px;padding:14px;aspect-ratio:1}
+.kside{flex:1;display:grid;gap:10px}
+.kcard .kh{font-weight:700;font-size:1.35em}.kcard .k1{font-weight:600}
+.kcard span.hot{border-radius:4px;padding:0 3px;margin-left:-3px;align-self:flex-start}
+.kcard.on{outline:3px solid var(--acc);outline-offset:2px}
+.kcard span.on{outline:2px solid var(--acc);outline-offset:1px;background:rgba(255,255,255,.25)}
+#fgx{position:sticky;bottom:10px;z-index:2;background:var(--bg);border:2px solid var(--acc);border-radius:10px;padding:12px 14px;margin:8px 0 6px;box-shadow:0 6px 20px rgba(0,0,0,.15);line-height:1.5}
+#helpnav{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px}
+#helpnav button{flex:none;height:36px;border:1px solid var(--line);background:none;border-radius:18px;padding:0 12px;font-size:14px}
+.shield{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0}
+.shield div{background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px}
+</style>
+<main id="p-tools" class="wrap" hidden>
+ <h2 class="ph">Tools</h2>
+ <section class="tool"><h3>Decay calculator</h3>
+  <p class="hint">Start with an amount of any radionuclide and see what is left after a given time, including every daughter on its main decay path.</p>
+  <form id="cform" class="cgrid"><label>Nuclide<input id="knuc" list="knl" placeholder="e.g. Co-60" autocomplete="off"></label><datalist id="knl"></datalist>
+  <label>Amount<span class="pair"><input id="kval" type="number" inputmode="decimal" step="any" value="1"><select id="kunit"><option>g</option><option>mg</option><option>µg</option><option>atoms</option><option>Bq</option><option>kBq</option><option>MBq</option><option>GBq</option><option>Ci</option><option>mCi</option><option selected>µCi</option></select></span></label>
+  <label>Distance for dose rate (m)<input id="kdist" type="number" inputmode="decimal" step="any" value="1"></label>
+  <label>Time elapsed<span class="pair"><input id="ktime" type="number" inputmode="decimal" step="any" value="10"><select id="ktunit"><option>s</option><option>min</option><option>h</option><option>d</option><option selected>y</option></select></span></label>
+  <div class="cbtns"><button class="btn pri">Calculate</button><button type="button" class="btn" id="cuse">Use selected nuclide</button></div></form>
+  <div id="cres"></div></section>
+ <section class="tool"><h3>Gamma line finder</h3>
+  <p class="hint">Enter a gamma-ray energy from a detector spectrum to see which nuclides give off a line there.</p>
+  <form id="gform" class="cgrid"><label>Energy (keV)<input id="ge" type="number" inputmode="decimal" step="any" placeholder="e.g. 662"></label>
+  <label>Tolerance<select id="gt"><option value="1">± 1 keV</option><option value="2" selected>± 2 keV</option><option value="5">± 5 keV</option><option value="10">± 10 keV</option><option value="25">± 25 keV</option></select></label>
+  <div class="cbtns"><button class="btn pri">Find</button></div></form>
+  <div id="gquick" class="presets" style="margin-top:8px"><button data-e="662">662 (Cs-137)</button><button data-e="1332">1332 (Co-60)</button><button data-e="1461">1461 (K-40)</button><button data-e="609">609 (radon daughters)</button><button data-e="2614">2614 (thorium series)</button><button data-e="364">364 (I-131)</button><button data-e="186">186 (U-235 / Ra-226)</button></div>
+  <div id="gres"></div></section>
+ <section class="tool"><h3>Nuclide finder</h3>
+  <p class="hint">List every nuclide that matches, for example all alpha emitters with half-lives between a day and a year. Click a row to open it.</p>
+  <form id="fform" class="cgrid" onsubmit="return false"><label>Element<input id="fel" placeholder="any, e.g. U or uranium" autocomplete="off"></label>
+  <label>Half-life from<span class="pair"><input id="fh0" type="number" inputmode="decimal" step="any" placeholder="any"><select id="fh0u"></select></span></label>
+  <label>Half-life to<span class="pair"><input id="fh1" type="number" inputmode="decimal" step="any" placeholder="any"><select id="fh1u"></select></span></label>
+  <label>Decays by<select id="fmode"><option value="">Any mode</option><option value="S">Stable only</option><option value="A">α (alpha)</option><option value="B-">β⁻ (beta-minus)</option><option value="EC">EC / β⁺</option><option value="SF">Spontaneous fission</option><option value="P">Proton emission</option><option value="N">Neutron emission</option></select></label>
+  <label>Data<select id="fdata"><option value="meas">Measured data only</option><option value="all">Include estimates</option><option value="nat">Found in nature</option><option value="gamma">Has gamma lines</option></select></label>
+  <label>Sort by<select id="fsort"><option value="z">Element</option><option value="hl">Half-life</option><option value="a">Mass number</option></select></label></form>
+  <div id="fres"></div></section>
+ <section class="tool"><h3>Unit converter</h3>
+  <form class="cgrid" onsubmit="return false"><label>Quantity<select id="uq"></select></label><label>Value<input id="uv" type="number" inputmode="decimal" step="any" value="1"></label><label>From<select id="uf"></select></label></form>
+  <div id="ures"></div></section>
+</main>
+<main id="p-simple" class="wrap" hidden>
+ <div class="simhead"><h2>Elements</h2><div class="seg" id="scm" role="group" aria-label="Colour elements by"><button data-v="cat">By group</button><button data-v="stab">By stability</button></div></div>
+ <p class="hint">Simple view shows one tile per element. Tap a tile for its isotopes and natural mix, or switch back to the full chart.</p>
+ <div class="scroll"><div id="spt"></div></div>
+ <div class="legend" id="slg"></div>
+ <section id="sinfo"></section>
+</main>
+<main id="p-stats" class="wrap" hidden><h2 style="font-size:clamp(26px,5vw,34px);margin:22px 0 4px;line-height:1.1">The nuclide landscape in numbers</h2><div id="statsc"></div></main>
+<main id="p-help" class="wrap" hidden><div id="help">
+ <h2>How to read this chart</h2>
+ <p>A chart of nuclides is a map of every kind of atomic nucleus. Each nucleus is defined by how many protons and neutrons it has. Atoms of one element always have the same number of protons, but they can have different numbers of neutrons. Those versions are called isotopes, and each one is a separate square here.</p>
+ <h3 style="border:0;margin-top:18px">Tap to explore</h3>
+ <p class="hint">Tap any square, arrow, label or line in these pictures to see what it is.</p>
+ <div id="figs"><div class="figp"><h4>A piece of the chart</h4><svg id="fg1" role="img" aria-label="Annotated piece of the chart around lead-208"></svg></div>
+ <div class="figp"><h4>Anatomy of a card (zoomed-in view)</h4><div id="fg2"></div></div>
+ <div class="figp"><h4>Reading a decay chain</h4><svg id="fg3" role="img" aria-label="Annotated decay chain of bismuth-212"></svg></div></div>
+ <div id="fgx" aria-live="polite"><b>Tap something above</b> to see what it means.</div>
+ <div id="helpnav"><button data-t="h-axes">The grid</button><button data-t="h-values">Every value</button><button data-t="h-decay">Decay and radiation</button><button data-t="h-colours">Colour modes</button><button data-t="h-chains">Decay chains</button><button data-t="h-tools">Tools</button><button data-t="h-nav">Menus and saving</button><button data-t="h-stats">Stats</button><button data-t="h-data">Data and limits</button></div>
+
+ <h3 id="h-axes">The grid</h3>
+ <dl><dt>Vertical axis: Z</dt><dd>The number of protons. It decides which element the nucleus is (Z = 92 is always uranium). Each row is one element.</dd>
+ <dt>Horizontal axis: N</dt><dd>The number of neutrons. Moving right adds neutrons to the same element.</dd>
+ <dt>Squares</dt><dd>One square is one nuclide. Its label, such as U-238, is the element symbol plus the mass number A = Z + N.</dd>
+ <dt>Black squares</dt><dd>Stable nuclides. They form a diagonal ridge called the valley of stability. Light nuclei are stable with N ≈ Z; heavy ones need extra neutrons to offset the repulsion between protons.</dd>
+ <dt>Edges of the chart</dt><dd>Far to the left of the valley, nuclei have too few neutrons and start shedding protons (the proton drip line). Far to the right they have too many and shed neutrons (the neutron drip line).</dd>
+ <dt>Dashed lines</dt><dd>Magic numbers: 2, 8, 20, 28, 50, 82 and 126. Nuclei with a magic number of protons or neutrons have closed shells and are extra stable. Where both lines cross you find doubly magic nuclei such as He-4, O-16, Ca-40 and Pb-208.</dd>
+ <dt>Isotopes, isotones, isobars</dt><dd>Same Z (a row), same N (a column), and same A (a diagonal running up and to the left). The Highlight menu shades these for the selected nuclide.</dd>
+ <dt>Faded squares</dt><dd>Nuclides whose values come from a physics model rather than measurements. You can turn fading off in Settings.</dd></dl>
+ <h4 style="margin-top:14px">Full cards when zoomed in</h4>
+ <p>Zoom in far enough and each square becomes a card. From top to bottom it shows:</p>
+ <dl><dt>Header</dt><dd>Element symbol and mass number, for example In 132.</dd>
+ <dt>Half-life</dt><dd>Or "Stable" followed by the natural abundance.</dd>
+ <dt>Decay lines</dt><dd>One line per decay mode. α is followed by the alpha energies in MeV, β⁻ by the maximum beta energy in MeV, and β⁺ by the maximum positron energy. ε means electron capture, βn beta-delayed neutron emission, and sf spontaneous fission. A percentage in brackets is the branching ratio when it is below 100%. A "?" after a mode marks a model estimate rather than a measurement.</dd>
+ <dt>γ line</dt><dd>The strongest gamma energies in keV, strongest first. "no γ" means a pure alpha or beta emitter, and "γ ?" means line data isn't included for that nuclide.</dd>
+ <dt>Last line</dt><dd>The natural abundance, for long-lived nuclides found in nature.</dd></dl>
+ <p>The "Card view" button above the chart jumps straight to this zoom level.</p>
+ <p>To move around, drag the chart, pinch or scroll to zoom, or use the region buttons above it. Labels appear once you zoom in far enough. Tap a square to open its details.</p>
+
+ <h3 id="h-values">Every value in the detail panel</h3>
+ <dl><dt>Protons Z, neutrons N</dt><dd>The two counts that define the nucleus.</dd>
+ <dt>Mass number A</dt><dd>Z + N, the total number of nucleons (protons plus neutrons).</dd>
+ <dt>Half-life</dt><dd>The time it takes for half of any sample to decay. After two half-lives a quarter is left, after ten about 0.1%. "Stable" means no decay has ever been observed. A value marked ≈ is a model estimate.</dd>
+ <dt>Decay modes and %</dt><dd>The ways the nucleus can decay and the share of decays that take each route (the branching ratio). The arrow names the daughter nuclide it turns into. Tap it to jump there.</dd>
+ <dt>Main path</dt><dd>The route taken by most atoms, following the biggest branch at every step until a stable nucleus is reached.</dd>
+ <dt>Spin-parity Jπ</dt><dd>The nucleus's angular momentum (J) and parity (+ or −). Every even-even nucleus has 0⁺ in its ground state, so only that case is shown here.</dd>
+ <dt>Natural abundance</dt><dd>The percentage of that element's atoms on Earth that are this isotope. Only stable and very long-lived (primordial) nuclides have one.</dd>
+ <dt>Even/odd</dt><dd>Whether Z and N are even or odd. Even-even nuclei are bound most tightly because nucleons pair up. Only four stable nuclei are odd-odd: H-2, Li-6, B-10 and N-14.</dd>
+ <dt>Binding energy B</dt><dd>The energy needed to pull the nucleus completely apart into free protons and neutrons. It is the mass lost when the nucleus formed (E = mc²).</dd>
+ <dt>B per nucleon (B/A)</dt><dd>Binding energy divided by A. It peaks near iron and nickel (about 8.8 MeV), which is why fusing light nuclei or splitting heavy ones releases energy.</dd>
+ <dt>Mass excess Δ</dt><dd>The atom's real mass minus A atomic mass units, given as energy. It is the form nuclear mass tables use.</dd>
+ <dt>Qβ⁻, QEC, Qα</dt><dd>The energy released by beta-minus decay, electron capture and alpha decay. If Q is positive the decay is energetically allowed; if negative it cannot happen. Positron emission needs QEC above 1.022 MeV.</dd>
+ <dt>Sn, Sp</dt><dd>Separation energies: the energy needed to remove one neutron or one proton. A negative value means the nucleus is unbound and falls apart almost instantly (past the drip line).</dd>
+ <dt>S2n, S2p</dt><dd>The same for removing two neutrons or two protons. Sudden drops in these mark the magic numbers.</dd></dl>
+
+ <h3 id="h-decay">Decay types and the radiation they release</h3>
+ <dl><dt>α (alpha)</dt><dd>The nucleus ejects a helium-4 nucleus, made of 2 protons and 2 neutrons. Z falls by 2 and A by 4. Alpha particles carry a few MeV but are stopped by a sheet of paper or the outer layer of skin. They are dangerous mainly when the emitter is inhaled or swallowed.</dd>
+ <dt>β⁻ (beta-minus)</dt><dd>A neutron becomes a proton and the nucleus emits an electron and an antineutrino. Z rises by 1 and A stays the same. The electron's energy varies from zero up to a maximum, which is the value shown. A few millimetres of aluminium or plastic stops it.</dd>
+ <dt>β⁺ and EC</dt><dd>A proton becomes a neutron. The nucleus either emits a positron (β⁺), or captures one of its own electrons (EC) and gives off X-rays and a neutrino. Each positron meets an electron and turns into two 511 keV gamma photons, which is what PET scanners detect.</dd>
+ <dt>γ (gamma)</dt><dd>After alpha or beta decay the daughter is often left in an excited state. It drops to its ground state by emitting gamma photons at sharp, characteristic energies, given in keV with the share of decays that produce each line. Those lines are how detectors identify isotopes. Gamma rays are penetrating and need dense shielding such as lead or concrete.</dd>
+ <dt>Spontaneous fission</dt><dd>A very heavy nucleus splits into two medium-sized fragments and releases neutrons and gamma rays.</dd>
+ <dt>p, n emission</dt><dd>Nuclei at the drip lines eject a single proton or neutron.</dd>
+ <dt>Double β</dt><dd>Two beta decays happen at once. It is among the slowest processes ever observed, with half-lives over 10¹⁸ years.</dd></dl>
+ <div class="shield"><div><b>α</b>: stopped by paper or skin</div><div><b>β</b>: stopped by a few mm of aluminium</div><div><b>γ</b>: reduced by centimetres of lead or thick concrete</div><div><b>n</b>: slowed by water or plastic</div></div>
+ <p>"No strong γ" means a nearly pure alpha or beta emitter, such as H-3, C-14, Sr-90 or Po-210. Where gamma line data isn't included for a nuclide, the panel says so instead of guessing.</p>
+
+ <h3 id="h-colours">Colour modes</h3>
+ <dl><dt>Decay mode</dt><dd>The colour of the main decay route, using the usual nuclide-chart colours (black stable, blue β⁻, red EC/β⁺, yellow α, green fission, orange p, purple n).</dd>
+ <dt>Half-life</dt><dd>From fractions of a microsecond (yellow) to longer than ten billion years (dark). The valley of stability shows up as the darkest band.</dd>
+ <dt>Natural abundance</dt><dd>A log scale from 0.0001% to 100%. Grey squares don't occur in nature.</dd>
+ <dt>Even/odd</dt><dd>Four colours for the four combinations of even or odd Z and N.</dd>
+ <dt>N − Z</dt><dd>The neutron excess. It grows steadily for heavier elements.</dd>
+ <dt>Binding energy per nucleon</dt><dd>Shows the iron-nickel peak of nuclear stability.</dd>
+ <dt>Qβ⁻ and Qα</dt><dd>Blue is negative (forbidden) and red is positive (allowed). The white band through the valley is where beta decay switches off.</dd>
+ <dt>Sn and Sp</dt><dd>Low values mark the drip lines, where the last nucleon is barely held on.</dd></dl>
+ <p>Every mode has its own legend under the chart. The Settings panel switches palettes, including a colour-blind safe set.</p>
+
+ <h3 id="h-chains">Decay chains</h3>
+ <dl><dt>Choosing a nuclide</dt><dd>Pick an element on the periodic table (pink elements have no stable isotope), then an isotope. Faded isotope buttons are model estimates.</dd>
+ <dt>Summary</dt><dd>Where the chain ends, how many steps it takes, how many alpha and beta particles it releases, the strongest gamma emitters, and the slowest step. The slowest step controls how fast the whole chain runs.</dd>
+ <dt>Diagram</dt><dd>A small piece of the N–Z grid. Arrows point in fixed directions: α ↙ (two down, two left), β⁻ ↖ (one up, one left), EC/β⁺ ↘. Numbered squares and thick arrows are the main path. Dashed arrows are side branches, labelled with the percentage of atoms that take them.</dd>
+ <dt>Main path / All branches</dt><dd>Switches between the simple route and every branch.</dd>
+ <dt>Play, ◀, ▶</dt><dd>Steps through the chain one decay at a time. The box above the diagram explains each step: the decay type, how Z and N change, how long it takes, and what it releases.</dd>
+ <dt>Step by step</dt><dd>The full list of steps. Each bar compares half-lives on a log scale, so a longer bar means a slower step. Side branches are listed under the step where they split off and are marked when they rejoin.</dd>
+ <dt>Fed by</dt><dd>Nuclides that decay into the one you picked.</dd></dl>
+
+ <h3 id="h-tools">Tools</h3>
+ <dl><dt>Decay calculator</dt><dd>Pick a nuclide, an amount (as a mass, a number of atoms or an activity in Bq or Ci) and a time. It works out how much of the parent is left and how much of each daughter on the main decay path has built up, with their activities. The graph plots each member's activity against time on log scales: where lines join and run flat, the chain has reached equilibrium and the daughters decay as fast as they are made.</dd>
+ <dt>Rules of thumb</dt><dd>After 1 half-life 50% is left, after about 3.3 half-lives 10%, after 6.6 about 1%, and after 10 about 0.1%.</dd>
+ <dt>Activity units</dt><dd>1 becquerel (Bq) is one decay per second. 1 curie (Ci) = 3.7×10¹⁰ Bq, roughly the activity of 1 g of radium-226.</dd>
+ <dt>Gamma dose rate</dt><dd>Below the results, the calculator estimates the gamma dose rate at the distance you enter, for an unshielded point source, from the gamma lines listed in the app. It is a rough guide (about ±30%), not a substitute for a survey meter. Dose rate falls with the square of distance.</dd>
+ <dt>Gamma line finder</dt><dd>Type the energy of a peak from a gamma spectrum and a tolerance. It lists every nuclide in this app with a gamma line in that window, closest first, with how often the line is emitted. The quick buttons cover common lines, such as 662 keV from Cs-137 and 1461 keV from natural K-40.</dd>
+ <dt>Nuclide finder</dt><dd>Filters every nuclide by element, half-life range, decay mode and data type, sorted by element, half-life or mass number. Copy as CSV puts the full list on the clipboard for a spreadsheet.</dd>
+ <dt>Unit converter</dt><dd>Converts activity (Bq, Ci, dpm), absorbed dose (Gy, rad), dose equivalent (Sv, rem) and energy (eV, J, atomic mass units).</dd></dl>
+ <h3 id="h-nav">Menus, filters and saving</h3>
+ <dl><dt>Side menu</dt><dd>Settings → Navigation switches between tabs across the top and a side menu opened with the ☰ button. The side menu also lists your saved and recently viewed nuclides.</dd>
+ <dt>Save, Copy and links</dt><dd>The detail panel has a Save button that adds the nuclide to your saved list. Copy details puts a text summary on the clipboard, and Copy link gives a web address that opens straight to that nuclide.</dd>
+ <dt>Show filter</dt><dd>Fades every square that doesn't match: measured data only, stable, found in nature, half-life over a year, alpha or beta emitters, or nuclides with known gamma lines.</dd>
+ <dt>Decay constant, mean life, specific activity</dt><dd>λ = ln 2 ÷ half-life is the chance per second that one nucleus decays. The mean life τ = 1/λ is the average lifetime, about 1.44 half-lives. Specific activity is the activity of one gram of the pure nuclide (using the mass number as the atomic mass).</dd></dl>
+ <h3 id="h-stats">Stats</h3>
+ <p>The Stats tab counts what is in this chart: how many nuclides there are and how many are stable, which decay modes are most common, how half-lives are spread, how many isotopes each element has, and a set of records. Every figure is computed live from the chart's own data.</p>
+
+ <h3 id="h-data">Data and limits</h3>
+ <p>Half-lives, decay modes and branching ratios for stable nuclides and about 510 important radionuclides are evaluated values, as are their natural abundances, the main gamma lines for about 100 nuclides, and the binding energies of a handful of reference nuclei. Everything else is estimated: decay properties of the remaining nuclides come from a liquid-drop mass model with standard beta, alpha and fission systematics, and so do Q-values and separation energies. Those estimates show the overall pattern correctly but can be badly wrong for any single nucleus.</p>
+ <p>This chart does not include isomers (long-lived excited states), full gamma spectra, uncertainties, or measured masses for most nuclides.</p>
+</div></main>
+<style id="wallchart">
+/* printed wall-chart look: square corners, hairline rules, solid title band */
+:root{--line2:color-mix(in srgb,var(--ink) 38%,transparent)}
+body{font-family:var(--font,"Barlow"),system-ui,sans-serif;font-variant-numeric:tabular-nums}
+*,*::before,*::after{border-radius:0!important}
+header{background:var(--band);color:var(--bandInk);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:14px;padding-bottom:0;align-items:end}
+header h1{color:var(--bandInk);font-weight:700;font-size:clamp(28px,5vw,40px)}
+header p{color:var(--bandInk);opacity:.72;margin-bottom:12px}
+.tabs{background:none;padding:0;gap:2px}
+.tabs button{color:var(--bandInk);opacity:.75;border-bottom:3px solid transparent;padding:10px 12px 9px;font-weight:600}
+.tabs button[aria-selected=true]{background:none;color:var(--bandInk);opacity:1;border-bottom-color:var(--acc2)}
+header .btn{background:transparent;color:var(--bandInk);border:1px solid color-mix(in srgb,var(--bandInk) 45%,transparent);margin-bottom:8px}
+body[data-mode=simple] .tabs{display:none}
+.btn{background:var(--bg);border:1px solid var(--line2);font-weight:600;height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar input,.bar select,.srow select{border:1px solid var(--line2);height:40px;background:var(--bg)}
+.presets button,#helpnav button{border:1px solid var(--line2);height:34px;font-weight:500}
+.seg{background:none;padding:0;gap:0;border:1px solid var(--line2)}
+.seg button{height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#setp{background:var(--bg);border-bottom:2px solid var(--ink)}
+#skins button{border:1px solid var(--line)}
+#skins button[aria-pressed=true]{border:2px solid var(--ink)}
+#cw{border:1px solid var(--ink)}
+#info{background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--ink)}
+.tile{border:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.kv{gap:0 14px}
+.kv div{background:none;border-bottom:1px solid var(--line);padding:6px 0}
+.rad{background:none;border-top:1px solid var(--ink);padding:10px 0 0}
+.pill{padding:1px 7px;font-weight:600}
+.pill.gam{border:1px solid var(--ink)}
+h2,h3,h4,#info h2,.chead h2,#help h2{color:var(--head,var(--ink))}
+#help h3,#p-stats h3,#chain h3{display:flex;align-items:center;gap:12px;border-top:0;padding-top:0}
+#help h3::after,#p-stats h3::after,#chain h3::after{content:"";flex:1;height:1px;background:var(--line2)}
+.stats div,.recs>div,.tl>li,.step,.key,.figp,.shield div{background:var(--bg);border:1px solid var(--line)}
+.stats b{font-weight:700}
+.tl>li.on{border:2px solid var(--ink)}
+.num{border-width:1px}
+#sx{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc)}
+#svw{border:1px solid var(--line)}
+#pt button{background:var(--card);border:1px solid var(--line)}
+#pt button.ro{background:var(--pink)}
+#pt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#iso button[aria-pressed=true]{border-color:var(--ink);box-shadow:none;outline:2px solid var(--ink);outline-offset:1px}
+.bt,.track{background:var(--card)}
+#fgx{border:2px solid var(--ink);box-shadow:none}
+.cols .col i,.cols .col b{border-radius:0!important}
+.hint{color:var(--mute)}
+/* side menu */
+.hamb{display:inline-flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:10px;background:none;border:1px solid color-mix(in srgb,var(--bandInk) 45%,transparent);margin:0 14px 12px 0;align-self:flex-start}
+.hamb i{display:block;height:2px;background:var(--bandInk)}
+header .wrap>div:first-of-type{flex:1}
+body[data-nav=side] header .wrap{flex-wrap:nowrap;align-items:flex-start}
+body[data-nav=side] .tabs,body[data-nav=side] #simb{display:none}
+body[data-nav=side] #setb{margin-top:6px}
+#drawer{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35)}
+.dpanel{position:absolute;top:0;bottom:0;left:0;width:min(320px,86vw);background:var(--bg);border-right:3px solid var(--ink);overflow-y:auto;transform:translateX(-100%);transition:transform .18s ease-out;padding-bottom:30px}
+#drawer.open .dpanel{transform:none}
+.dhead{display:flex;justify-content:space-between;align-items:center;background:var(--band);color:var(--bandInk);padding:14px 16px}
+.dhead .btn{background:transparent;color:var(--bandInk);border-color:color-mix(in srgb,var(--bandInk) 45%,transparent)}
+.ditem{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:0 18px;height:50px;font-size:17px;font-weight:600}
+.ditem[aria-current=true]{border-left:4px solid var(--acc);padding-left:14px}
+#dlist h4{margin:18px 18px 8px;font-size:14px;color:var(--mute)}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 4px}
+.dchip{height:36px;padding:0 10px;border:1px solid var(--line2);background:var(--bg);font-weight:600}
+/* tools */
+.ph{font-size:clamp(26px,5vw,34px);margin:22px 0 6px}
+.tool{border:1px solid var(--line);border-top:3px solid var(--ink);padding:14px 16px;margin:14px 0 22px}
+.tool h3{margin:0 0 4px;font-size:22px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end;margin-top:8px}
+.cgrid label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.cgrid input,.cgrid select{height:42px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px;width:100%}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px}
+.cbtns{display:flex;gap:8px;flex-wrap:wrap}
+#cres,#gres{margin-top:14px}
+.ctab th{width:auto}
+.ctab thead th{color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+.ctab td{vertical-align:top}
+.gl{cursor:pointer}
+.gl:hover td{background:var(--card)}
+#cchart svg{display:block;max-width:100%}
+.fhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:6px 0 8px}
+.fhead b{font-size:17px}
+/* simple view */
+.simhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.simhead h2{margin:0;font-size:clamp(26px,5vw,34px)}
+#spt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;min-width:640px;padding:6px 0}
+#spt button{aspect-ratio:1;border:1px solid color-mix(in srgb,#000 22%,transparent);padding:3px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;line-height:1.05;overflow:hidden}
+#spt button small{font-size:10px;opacity:.8}
+#spt button b{font-size:clamp(14px,2.2vw,24px);margin-top:auto}
+#spt button span{font-size:9px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:900px){#spt button span{display:none}}
+#spt button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;position:relative;z-index:1}
+#sinfo{border:1px solid var(--line);border-top:3px solid var(--ink);padding:16px;margin:10px 0 40px}
+.shead{display:flex;gap:14px;align-items:center}
+.stile{width:78px;height:78px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:30px;font-weight:700;line-height:1;border:1px solid color-mix(in srgb,#000 22%,transparent)}
+.stile small{font-size:13px;font-weight:500;margin-bottom:4px}
+.shead h2{margin:0;font-size:28px}
+.srows{border-collapse:collapse;width:100%;margin:14px 0 6px;font-size:15px}
+.srows th{text-align:left;font-weight:500;color:var(--mute);padding:7px 12px 7px 0;width:40%;border-bottom:1px solid var(--line);vertical-align:top}
+.srows td{padding:7px 0;border-bottom:1px solid var(--line)}
+</style>
+<script>
+{
+const SYM="n H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(' ');
+const NAME="Neutron Hydrogen Helium Lithium Beryllium Boron Carbon Nitrogen Oxygen Fluorine Neon Sodium Magnesium Aluminium Silicon Phosphorus Sulfur Chlorine Argon Potassium Calcium Scandium Titanium Vanadium Chromium Manganese Iron Cobalt Nickel Copper Zinc Gallium Germanium Arsenic Selenium Bromine Krypton Rubidium Strontium Yttrium Zirconium Niobium Molybdenum Technetium Ruthenium Rhodium Palladium Silver Cadmium Indium Tin Antimony Tellurium Iodine Xenon Caesium Barium Lanthanum Cerium Praseodymium Neodymium Promethium Samarium Europium Gadolinium Terbium Dysprosium Holmium Erbium Thulium Ytterbium Lutetium Hafnium Tantalum Tungsten Rhenium Osmium Iridium Platinum Gold Mercury Thallium Lead Bismuth Polonium Astatine Radon Francium Radium Actinium Thorium Protactinium Uranium Neptunium Plutonium Americium Curium Berkelium Californium Einsteinium Fermium Mendelevium Nobelium Lawrencium Rutherfordium Dubnium Seaborgium Bohrium Hassium Meitnerium Darmstadtium Roentgenium Copernicium Nihonium Flerovium Moscovium Livermorium Tennessine Oganesson".split(' ');
+const STAB="1:1,2;2:3,4;3:6,7;4:9;5:10,11;6:12,13;7:14,15;8:16,17,18;9:19;10:20,21,22;11:23;12:24,25,26;13:27;14:28,29,30;15:31;16:32,33,34,36;17:35,37;18:36,38,40;19:39,41;20:40,42,43,44,46;21:45;22:46,47,48,49,50;23:51;24:50,52,53,54;25:55;26:54,56,57,58;27:59;28:58,60,61,62,64;29:63,65;30:64,66,67,68,70;31:69,71;32:70,72,73,74;33:75;34:74,76,77,78,80;35:79,81;36:80,82,83,84,86;37:85;38:84,86,87,88;39:89;40:90,91,92,94;41:93;42:92,94,95,96,97,98;44:96,98,99,100,101,102,104;45:103;46:102,104,105,106,108,110;47:107,109;48:106,108,110,111,112,114;49:113;50:112,114,115,116,117,118,119,120,122,124;51:121,123;52:120,122,123,124,125,126;53:127;54:126,128,129,130,131,132,134;55:133;56:132,134,135,136,137,138;57:139;58:136,138,140,142;59:141;60:142,143,145,146,148;62:144,149,150,152,154;63:153;64:154,155,156,157,158,160;65:159;66:156,158,160,161,162,163,164;67:165;68:162,164,166,167,168,170;69:169;70:168,170,171,172,173,174,176;71:175;72:176,177,178,179,180;73:181;74:182,183,184,186;75:185;76:184,187,188,189,190,192;77:191,193;78:192,194,195,196,198;79:197;80:196,198,199,200,201,202,204;81:203,205;82:204,206,207,208";
+const CUR=`0 1 613.9s B-:1
+1 3 12.32y B-:1
+1 4 1.4e-22s N:1
+2 6 806.9ms B-:1
+2 8 119.5ms B-:0.84,B-N:0.16
+3 8 838.8ms B-:1
+4 7 53.22d EC:1
+4 8 8.19e-17s A:1
+4 10 1.387e6y B-:1
+5 8 770ms EC:1
+5 12 20.2ms B-:1
+6 10 19.3s EC:1
+6 11 20.36m EC:1
+6 14 5700y B-:1
+7 13 9.965m EC:1
+7 16 7.13s B-:1
+8 14 70.6s EC:1
+8 15 122.2s EC:1
+8 19 26.9s B-:1
+9 18 109.77m EC:1
+9 20 11.07s B-:1
+10 19 17.2s EC:1
+10 23 37.1s B-:1
+11 22 2.6018y EC:1
+11 24 14.957h B-:1
+12 28 20.91h B-:1
+13 26 7.17e5y EC:1
+13 28 2.245m B-:1
+14 31 157.4m B-:1
+14 32 153y B-:1
+15 32 14.268d B-:1
+15 33 25.35d B-:1
+16 35 87.37d B-:1
+17 36 3.01e5y B-:0.981,EC:0.019
+17 38 37.24m B-:1
+18 37 35.01d EC:1
+18 39 269y B-:1
+18 41 109.6m B-:1
+18 42 32.9y B-:1
+19 40 1.248e9y B-:0.8928,EC:0.1072
+19 42 12.355h B-:1
+19 43 22.3h B-:1
+20 41 9.94e4y EC:1
+20 45 162.6d B-:1
+20 47 4.536d B-:1
+20 48 6.4e19y 2B-:1
+21 44 3.97h EC:1
+21 46 83.79d B-:1
+21 47 3.3492d B-:1
+22 44 59.1y EC:1
+23 48 15.97d EC:1
+23 50 2.65e17y EC:0.83,B-:0.17
+24 51 27.704d EC:1
+25 52 5.591d EC:1
+25 53 3.7e6y EC:1
+25 54 312.2d EC:1
+25 56 2.5789h B-:1
+26 52 8.275h EC:1
+26 55 2.744y EC:1
+26 59 44.495d B-:1
+26 60 2.62e6y B-:1
+27 56 77.24d EC:1
+27 57 271.74d EC:1
+27 58 70.86d EC:1
+27 60 5.2714y B-:1
+28 56 6.075d EC:1
+28 57 35.6h EC:1
+28 59 7.6e4y EC:1
+28 63 101.2y B-:1
+28 65 2.5175h B-:1
+29 64 12.701h EC:0.615,B-:0.385
+29 67 61.83h B-:1
+30 65 243.93d EC:1
+30 69 56.4m B-:1
+31 67 3.2617d EC:1
+31 68 67.71m EC:1
+32 68 270.95d EC:1
+32 76 2.0e21y 2B-:1
+33 74 17.77d EC:0.66,B-:0.34
+33 76 1.0942d B-:1
+34 75 119.78d EC:1
+34 79 3.27e5y B-:1
+34 82 9.7e19y 2B-:1
+35 82 35.282h B-:1
+36 78 9.2e21y 2EC:1
+36 81 2.29e5y EC:1
+36 85 10.739y B-:1
+37 82 1.2575m EC:1
+37 86 18.642d B-:1
+37 87 4.97e10y B-:1
+38 82 25.35d EC:1
+38 85 64.85d EC:1
+38 89 50.563d B-:1
+38 90 28.79y B-:1
+39 88 106.63d EC:1
+39 90 64.05h B-:1
+39 91 58.51d B-:1
+40 93 1.61e6y B-:1
+40 95 64.032d B-:1
+40 96 2.35e19y 2B-:1
+41 94 2.03e4y B-:1
+41 95 34.991d B-:1
+42 93 4.0e3y EC:1
+42 99 65.976h B-:1
+42 100 7.07e18y 2B-:1
+43 97 4.21e6y EC:1
+43 98 4.2e6y B-:1
+43 99 2.111e5y B-:1
+44 103 39.247d B-:1
+44 106 371.8d B-:1
+45 106 30.07s B-:1
+46 103 16.991d EC:1
+46 107 6.5e6y B-:1
+47 108 2.382m B-:0.9715,EC:0.0285
+47 110 24.56s B-:1
+47 111 7.45d B-:1
+48 109 461.4d EC:1
+48 113 8.04e15y B-:1
+48 116 2.8e19y 2B-:1
+49 111 2.8047d EC:1
+49 115 4.41e14y B-:1
+50 113 115.09d EC:1
+50 121 27.03h B-:1
+50 126 2.3e5y B-:1
+51 124 60.2d B-:1
+51 125 2.7586y B-:1
+51 126 12.35d B-:1
+52 128 2.2e24y 2B-:1
+52 130 7.9e20y 2B-:1
+52 132 3.204d B-:1
+53 123 13.2234h EC:1
+53 124 4.176d EC:1
+53 125 59.39d EC:1
+53 129 1.57e7y B-:1
+53 131 8.0252d B-:1
+53 132 2.295h B-:1
+53 133 20.83h B-:1
+53 135 6.58h B-:1
+54 124 1.8e22y 2EC:1
+54 127 36.4d EC:1
+54 133 5.2475d B-:1
+54 135 9.14h B-:1
+54 136 2.165e21y 2B-:1
+54 137 3.818m B-:1
+55 134 2.0652y B-:1
+55 135 2.3e6y B-:1
+55 137 30.08y B-:1
+56 130 1.6e21y 2EC:1
+56 133 10.551y EC:1
+56 140 12.7527d B-:1
+57 138 1.02e11y EC:0.656,B-:0.344
+57 140 1.6781d B-:1
+58 141 32.511d B-:1
+58 144 284.91d B-:1
+59 143 13.57d B-:1
+59 144 17.28m B-:1
+60 144 2.29e15y A:1
+60 147 10.98d B-:1
+60 150 9.1e18y 2B-:1
+61 145 17.7y EC:1
+61 147 2.6234y B-:1
+62 146 9.2e7y A:1
+62 147 1.06e11y A:1
+62 148 7e15y A:1
+62 151 90y B-:1
+62 153 46.284h B-:1
+63 151 5e18y A:1
+63 152 13.517y EC:0.721,B-:0.279
+63 154 8.601y B-:1
+63 155 4.753y B-:1
+64 152 1.08e14y A:1
+64 153 240.4d EC:1
+65 160 72.3d B-:1
+66 154 1.4e6y A:1
+66 165 2.334h B-:1
+67 163 4570y EC:1
+67 166 26.824h B-:1
+68 169 9.392d B-:1
+69 170 128.6d B-:1
+70 169 32.018d EC:1
+71 176 3.76e10y B-:1
+71 177 6.647d B-:1
+72 174 7e16y A:1
+72 182 8.9e6y B-:1
+73 182 114.74d B-:1
+74 180 1.8e18y A:1
+74 181 121.2d EC:1
+74 188 69.78d B-:1
+75 186 3.7183d B-:0.9253,EC:0.0747
+75 187 4.12e10y B-:1
+75 188 17.004h B-:1
+76 186 2e15y A:1
+76 191 15.4d B-:1
+77 192 73.829d B-:0.9524,EC:0.0476
+78 190 4.83e11y A:1
+78 193 50y EC:1
+79 194 38.02h EC:1
+79 195 186.01d EC:1
+79 198 2.6941d B-:1
+80 194 444y EC:1
+80 203 46.594d B-:1
+81 201 3.0421d EC:1
+81 202 12.31d EC:1
+81 204 3.783y B-:0.971,EC:0.029
+81 206 4.202m B-:1
+81 207 4.77m B-:1
+81 208 3.053m B-:1
+81 209 2.162m B-:1
+81 210 1.30m B-:1
+82 202 5.25e4y EC:1
+82 205 1.73e7y EC:1
+82 209 3.253h B-:1
+82 210 22.2y B-:1
+82 211 36.1m B-:1
+82 212 10.64h B-:1
+82 214 27.06m B-:1
+83 207 31.55y EC:1
+83 208 3.68e5y EC:1
+83 209 2.01e19y A:1
+83 210 5.012d B-:1
+83 211 2.14m A:0.99724,B-:0.00276
+83 212 60.55m B-:0.6406,A:0.3594
+83 213 45.61m B-:0.978,A:0.022
+83 214 19.9m B-:0.99979,A:0.00021
+84 208 2.898y A:1
+84 209 124y A:1
+84 210 138.376d A:1
+84 211 0.516s A:1
+84 212 2.99e-7s A:1
+84 213 3.72us A:1
+84 214 164.3us A:1
+84 215 1.781ms A:1
+84 216 0.145s A:1
+84 218 3.098m A:0.9998,B-:0.0002
+85 210 8.1h EC:0.9982,A:0.0018
+85 211 7.214h EC:0.582,A:0.418
+85 215 0.1ms A:1
+85 217 32.3ms A:0.99988,B-:0.00012
+85 218 1.5s A:0.999,B-:0.001
+85 219 56s A:0.97,B-:0.03
+86 211 14.6h EC:0.726,A:0.274
+86 217 0.54ms A:1
+86 218 35ms A:1
+86 219 3.96s A:1
+86 220 55.6s A:1
+86 222 3.8235d A:1
+87 221 4.801m A:1
+87 223 22.00m B-:0.99994,A:0.00006
+88 223 11.43d A:1
+88 224 3.632d A:1
+88 225 14.9d B-:1
+88 226 1600y A:1
+88 228 5.75y B-:1
+89 225 9.919d A:1
+89 227 21.772y B-:0.9862,A:0.0138
+89 228 6.15h B-:1
+90 227 18.68d A:1
+90 228 1.9116y A:1
+90 229 7932y A:1
+90 230 7.54e4y A:1
+90 231 25.52h B-:1
+90 232 1.40e10y A:1
+90 233 21.83m B-:1
+90 234 24.10d B-:1
+91 231 3.276e4y A:1
+91 233 26.975d B-:1
+91 234 6.70h B-:1
+92 232 68.9y A:1
+92 233 1.592e5y A:1
+92 234 2.455e5y A:1
+92 235 7.04e8y A:1,SF:7e-11
+92 236 2.342e7y A:1
+92 237 6.75d B-:1
+92 238 4.468e9y A:1,SF:5.45e-7
+92 239 23.45m B-:1
+92 240 14.1h B-:1
+93 236 1.54e5y EC:0.863,B-:0.135,A:0.0016
+93 237 2.144e6y A:1
+93 238 2.117d B-:1
+93 239 2.356d B-:1
+93 240 61.9m B-:1
+94 236 2.858y A:1
+94 238 87.7y A:1
+94 239 2.411e4y A:1
+94 240 6561y A:1
+94 241 14.29y B-:0.99998,A:0.0000245
+94 242 3.75e5y A:1
+94 243 4.956h B-:1
+94 244 8.0e7y A:0.9988,SF:0.0012
+95 241 432.6y A:1
+95 242 16.02h B-:0.827,EC:0.173
+95 243 7370y A:1
+96 242 162.8d A:1
+96 243 29.1y A:0.9971,EC:0.0029
+96 244 18.1y A:1
+96 245 8423y A:1
+96 246 4706y A:0.99974,SF:0.00026
+96 247 1.56e7y A:1
+96 248 3.48e5y A:0.9161,SF:0.0839
+97 247 1380y A:1
+97 249 330d B-:1
+97 250 3.212h B-:1
+98 249 351y A:1
+98 250 13.08y A:0.99923,SF:0.00077
+98 251 898y A:1
+98 252 2.645y A:0.96908,SF:0.03092
+98 253 17.81d B-:0.9969,A:0.0031
+98 254 60.5d SF:0.9969,A:0.0031
+99 252 471.7d A:0.76,EC:0.24
+99 253 20.47d A:1
+99 254 275.7d A:1
+100 253 3.0d EC:0.88,A:0.12
+100 255 20.07h A:1
+100 257 100.5d A:0.9979,SF:0.0021
+101 258 51.5d A:1
+102 259 58m A:0.75,EC:0.25
+105 270 1h SF:1
+107 274 54s A:1
+109 278 4.5s A:1
+111 282 100s A:1
+112 282 0.9ms SF:1
+113 286 9.5s A:1
+114 286 0.12s SF:0.6,A:0.4
+115 290 0.65s A:1
+116 290 8.3ms A:1
+117 294 51ms A:1
+118 294 0.69ms A:1
+4 11 13.76s B-:1
+6 15 2.449s B-:1
+9 17 64.49s EC:1
+10 24 3.38m B-:1
+11 25 59.1s B-:1
+12 27 9.458m B-:1
+13 29 6.56m B-:1
+14 27 4.15s EC:1
+15 30 2.498m EC:1
+16 37 5.05m B-:1
+17 34 1.528s EC:1
+19 38 7.636m EC:1
+20 49 8.718m B-:1
+21 48 43.67h B-:1
+22 45 184.8m EC:1
+22 51 5.76m B-:1
+23 52 3.743m B-:1
+24 49 42.3m EC:1
+25 51 46.2m EC:1
+26 53 8.51m EC:1
+27 55 17.53h EC:1
+27 61 1.649h B-:1
+28 66 54.6h B-:1
+29 61 3.339h EC:1
+29 62 9.67m EC:1
+30 62 9.193h EC:1
+30 72 46.5h B-:1
+31 66 9.49h EC:1
+31 72 14.1h B-:1
+32 69 39.05h EC:1
+32 71 11.43d EC:1
+33 72 26.0h EC:1
+33 77 38.79h B-:1
+34 73 7.15h EC:1
+35 76 16.2h EC:1
+35 77 57.04h EC:1
+35 80 17.68m B-:0.917,EC:0.083
+36 79 35.04h EC:1
+36 87 76.3m B-:1
+36 88 2.825h B-:1
+37 81 4.572h EC:1
+37 84 32.82d EC:0.962,B-:0.038
+37 88 17.77m B-:1
+38 83 32.41h EC:1
+38 91 9.65h B-:1
+38 92 2.611h B-:1
+39 86 14.74h EC:1
+39 87 79.8h EC:1
+39 92 3.54h B-:1
+39 93 10.18h B-:1
+40 89 78.41h EC:1
+40 97 16.75h B-:1
+41 92 3.47e7y EC:1
+41 96 23.35h B-:1
+41 97 72.1m B-:1
+42 90 5.56h EC:1
+43 95 20.0h EC:1
+43 96 4.28d EC:1
+44 97 2.83d EC:1
+44 105 4.44h B-:1
+45 105 35.36h B-:1
+46 100 3.63d EC:1
+46 109 13.7h B-:1
+47 105 41.29d EC:1
+47 112 3.13h B-:1
+48 115 53.46h B-:1
+49 114 71.9s B-:0.995,EC:0.005
+49 116 14.1s B-:1
+50 123 129.2d B-:1
+50 125 9.64d B-:1
+51 122 2.7238d B-:0.9759,EC:0.0241
+51 127 3.85d B-:1
+52 121 19.17d EC:1
+52 127 9.35h B-:1
+52 129 69.6m B-:1
+52 131 25.0m B-:1
+52 134 41.8m B-:1
+53 126 12.93d EC:0.527,B-:0.473
+53 128 24.99m B-:0.931,EC:0.069
+53 130 12.36h B-:1
+53 134 52.5m B-:1
+54 122 20.1h EC:1
+54 125 16.9h EC:1
+54 138 14.08m B-:1
+55 129 32.06h EC:1
+55 131 9.689d EC:1
+55 132 6.48d EC:0.981,B-:0.019
+55 136 13.04d B-:1
+55 138 33.41m B-:1
+56 128 2.43d EC:1
+56 131 11.5d EC:1
+56 139 83.06m B-:1
+56 141 18.27m B-:1
+57 137 6e4y EC:1
+57 141 3.92h B-:1
+58 139 137.64d EC:1
+58 143 33.04h B-:1
+59 142 19.12h B-:1
+60 149 1.728h B-:1
+61 143 265d EC:1
+61 146 5.53y EC:0.66,B-:0.34
+61 148 5.368d B-:1
+61 149 53.08h B-:1
+61 151 28.4h B-:1
+62 145 340d EC:1
+63 147 24.1d EC:1
+63 148 54.5d EC:1
+63 149 93.1d EC:1
+63 150 36.9y EC:1
+63 156 15.19d B-:1
+64 146 48.27d EC:1
+64 148 71.1y A:1
+64 149 9.28d EC:1
+64 159 18.479h B-:1
+65 157 71y EC:1
+65 158 180y EC:0.834,B-:0.166
+65 161 6.89d B-:1
+66 159 144.4d EC:1
+66 166 81.6h B-:1
+68 160 28.58h EC:1
+68 171 7.516h B-:1
+68 172 49.3h B-:1
+69 167 9.25d EC:1
+69 168 93.1d EC:1
+69 171 1.92y B-:1
+70 166 56.7h EC:1
+70 175 4.185d B-:1
+71 172 6.70d EC:1
+71 173 1.37y EC:1
+71 174 3.31y EC:1
+72 172 1.87y EC:1
+72 175 70d EC:1
+72 181 42.39d B-:1
+73 179 1.82y EC:1
+73 183 5.1d B-:1
+74 178 21.6d EC:1
+74 185 75.1d B-:1
+74 187 23.72h B-:1
+75 183 70.0d EC:1
+75 184 35.4d EC:1
+76 185 93.6d EC:1
+76 193 30.11h B-:1
+76 194 6.0y B-:1
+77 188 41.5h EC:1
+77 189 13.2d EC:1
+77 190 11.78d EC:1
+77 194 19.28h B-:1
+78 188 10.2d EC:1
+78 191 2.83d EC:1
+78 197 19.89h B-:1
+79 196 6.183d EC:0.93,B-:0.07
+79 199 3.139d B-:1
+80 197 64.14h EC:1
+81 200 26.1h EC:1
+82 200 21.5h EC:1
+82 203 51.92h EC:1
+83 205 15.31d EC:1
+83 206 6.243d EC:1
+84 206 8.8d EC:0.9455,A:0.0545
+85 209 5.41h EC:0.959,A:0.041
+86 210 2.4h A:0.96,EC:0.04
+87 222 14.2m B-:1
+88 227 42.2m B-:1
+89 226 29.37h B-:0.83,EC:0.17
+90 226 30.57m A:1
+91 230 17.4d EC:0.92,B-:0.08
+91 232 1.32d B-:1
+92 230 20.23d A:1
+92 231 4.2d EC:1
+93 234 4.4d EC:1
+93 235 396.1d EC:1
+94 237 45.64d EC:1
+94 245 10.5h B-:1
+94 246 10.84d B-:1
+95 240 50.8h EC:1
+95 244 10.1h B-:1
+95 245 2.05h B-:1
+96 240 27d A:1
+96 241 32.8d EC:0.99,A:0.01
+97 245 4.94d EC:0.9988,A:0.0012
+98 246 35.7h A:1
+98 248 333.5d A:1
+99 255 39.8d B-:0.92,A:0.08
+100 252 25.39h A:1
+100 254 3.24h A:1
+102 255 3.1m A:0.61,EC:0.39`;
+const NOTES={"91-234":"Th-234 β⁻ decay feeds mostly the isomer Pa-234m (1.16 min), which decays straight to U-234. The 6.70 h ground state is shown.","42-99":"About 88% of decays pass through Tc-99m (6.0 h), the most widely used medical isotope, before reaching Tc-99.","55-137":"94.4% of decays pass through Ba-137m (2.55 min), the source of the familiar 662 keV gamma line.","26-60":"Feeds Co-60m (10.5 min), which mostly converts to Co-60.","83-209":"Long thought stable; its α half-life is about a billion times the age of the universe.","4-8":"Splits into two alpha particles almost instantly, which is why stars need the triple-alpha process.","0-1":"A free neutron decays to a proton, an electron and an antineutrino.","92-235":"Fissile; the 4n+3 (actinium) series parent.","92-238":"Parent of the 4n+2 (uranium/radium) series.","90-232":"Parent of the 4n (thorium) series.","93-237":"Longest-lived member of the 4n+1 (neptunium) series, which has died out in nature.","86-222":"Radon gas; the main source of natural radiation dose indoors.","94-239":"Fissile; bred from U-238 by neutron capture then two β⁻ decays.","1-4":"An unbound resonance rather than a true bound nucleus."};
+const YR=31556926,UN={ns:1e-9,us:1e-6,ms:1e-3,s:1,m:60,h:3600,d:86400,y:YR};
+const M=new Map(),X=new Map(),K=(Z,N)=>Z*1000+N;
+const add=o=>M.set(K(o.Z,o.N),o);
+STAB.split(';').forEach(s=>{const [z,a]=s.split(':');a.split(',').forEach(v=>{const Z=+z,A=+v;add({Z,N:A-Z,A,hl:Infinity,modes:[],model:false})})});
+CUR.trim().split('\n').forEach(l=>{const [z,a,h,ms]=l.trim().split(/\s+/);const Z=+z,A=+a,m=h.match(/^([0-9.eE+-]+)([a-z]+)$/);add({Z,N:A-Z,A,hl:+m[1]*UN[m[2]],modes:ms.split(',').map(x=>{const [k,f]=x.split(':');return [k,+f]}),model:false})});
+
+/* liquid-drop model for nuclides without evaluated data */
+function B(Z,A){const N=A-Z;if(A<1||Z<0||N<0)return NaN;let b=15.75*A-17.8*A**(2/3)-0.711*Z*(Z-1)/Math.cbrt(A)-23.7*(N-Z)**2/A;const d=11.18/Math.sqrt(A);if(Z%2==0&&N%2==0)b+=d;else if(Z%2&&N%2)b-=d;return b}
+const tB=Q=>{const E=Q/0.511+1;return 10**5.7/Math.max((E**5-1)/30,1e-9)};
+function model(Z,N){const A=Z+N,b=B(Z,A),o={Z,N,A,model:true};
+ const Qn=N>0?B(Z,A-1)-b:-1,Qp=Z>1?B(Z-1,A-1)-b:-1;
+ if(Qn>0.3){o.hl=1e-21;o.modes=[['N',1]];return o}
+ if(Qp>0.6){o.hl=10**(-3-Qp);o.modes=[['P',1]];return o}
+ const r=[],Qb=0.782+B(Z+1,A)-b,Qe=Z>1?-0.782+B(Z-1,A)-b:-1,Qa=Z>2&&N>2?B(Z-2,A-4)+28.296-b:-1;
+ if(Qb>0&&Qb>=Qe)r.push(['B-',tB(Qb)]);else if(Qe>0)r.push(['EC',tB(Qe)]);else{const Zv=A/(1.98+0.0155*A**(2/3));r.push([Z<Zv?'B-':'EC',1e7])}
+ if(Qa>0.5&&Z>=50){const lt=(1.66175*Z-8.5166)/Math.sqrt(Qa)-0.20228*Z-33.9069;if(lt<35)r.push(['A',10**lt])}
+ if(Z>=90){const lt=Math.max(30-5*(Z*Z/A-34),-3)+((Z%2||N%2)?3:0);if(lt<35)r.push(['SF',10**lt])}
+ const L=r.reduce((s,x)=>s+1/x[1],0);o.hl=1/L;o.modes=r.map(x=>[x[0],1/x[1]/L]).filter(x=>x[1]>=1e-4).sort((a,b)=>b[1]-a[1]);return o}
+const AN=[[1,1,7],[2,3,10],[3,4,13],[4,5,16],[5,7,21],[6,8,22],[7,10,25],[8,12,28],[9,14,31],[10,16,34],[12,19,40],[14,22,44],[16,26,49],[18,29,53],[20,34,60],[22,38,64],[24,42,70],[26,45,76],[28,48,82],[30,54,85],[32,59,90],[36,67,101],[40,77,112],[44,85,124],[50,99,140],[54,108,150],[56,113,153],[60,124,161],[64,133,169],[70,148,185],[76,160,203],[80,170,216],[82,178,220],[83,184,224],[86,193,231],[88,201,235],[90,207,238],[92,214,242],[94,226,247],[96,232,252],[98,237,256],[100,241,260],[102,248,264],[104,252,268],[106,258,271],[108,263,277],[110,267,281],[112,276,285],[114,284,290],[116,288,293],[118,293,295]];
+function rng(Z){for(let i=0;i<AN.length-1;i++){const [z0,a0,b0]=AN[i],[z1,a1,b1]=AN[i+1];if(Z>=z0&&Z<=z1){const t=(Z-z0)/(z1-z0);return [Math.round(a0+t*(a1-a0)),Math.round(b0+t*(b1-b0))]}}return [1,0]}
+for(let Z=1;Z<=118;Z++){const [a,b]=rng(Z);for(let A=a;A<=b;A++){const N=A-Z;if(N>=0&&!M.has(K(Z,N)))add(model(Z,N))}}
+const ALL=[...M.values()];let NMAX=0;ALL.forEach(n=>{if(n.N>NMAX)NMAX=n.N});const ZMAX=118;
+function get(Z,N){if(Z<0||N<0)return null;const k=K(Z,N);if(M.has(k))return M.get(k);if(!X.has(k))X.set(k,model(Z,N));return X.get(k)}
+const DZ={'B-':[1,-1],'B-N':[1,-2],'2B-':[2,-2],'EC':[-1,1],'2EC':[-2,2],'A':[-2,-2],'P':[-1,0],'N':[0,-1],'IT':[0,0]};
+const dau=(n,m)=>DZ[m]?get(n.Z+DZ[m][0],n.N+DZ[m][1]):null;
+const ML={'B-':'β⁻','B-N':'β⁻n','2B-':'2β⁻','EC':'EC/β⁺','2EC':'2EC','A':'α','SF':'Fission','P':'p','N':'n','IT':'IT'};
+const MX={'A':'Alpha decay: the nucleus throws out a helium-4 nucleus (2 protons + 2 neutrons), so it drops 2 in Z and 4 in mass.','B-':'Beta-minus decay: a neutron turns into a proton and an electron flies out. Z goes up by 1; the mass number stays the same.','EC':'Electron capture / beta-plus: a proton turns into a neutron. Z goes down by 1; the mass number stays the same.','SF':'Spontaneous fission: the nucleus splits into two lighter nuclei plus a few neutrons.','P':'Proton emission: the nucleus spits out a single proton.','N':'Neutron emission: the nucleus spits out a single neutron.','2B-':'Double beta-minus: two neutrons become protons in a single event. Extraordinarily slow.','2EC':'Double electron capture: two protons become neutrons in a single event. Extraordinarily slow.','B-N':'Beta-minus decay immediately followed by the emission of a neutron.','IT':'Isomeric transition: an excited nucleus settles to its ground state by giving off a gamma ray.'};
+const GL={'A':'↙','B-':'↖','EC':'↘','P':'↓','N':'←','2B-':'↖↖','2EC':'↘↘','B-N':'↖←','SF':'✕','IT':'•'};
+const PALS={classic:{'B-':'#3d85d6','EC':'#e65c78','A':'#f4c20d','SF':'#36a852','P':'#f08a24','N':'#9466d6','2B-':'#93c0ef','2EC':'#f3a6b6','IT':'#cccccc'},
+ cb:{'B-':'#0072b2','EC':'#d55e00','A':'#f0e442','SF':'#009e73','P':'#e69f00','N':'#cc79a7','2B-':'#56b4e9','2EC':'#f2b48c','IT':'#bbbbbb'},
+ pastel:{'B-':'#8db8e8','EC':'#f2a5b4','A':'#f7e08a','SF':'#9fd8a8','P':'#f7c08e','N':'#c3a8ea','2B-':'#c4dcf5','2EC':'#f8cfd8','IT':'#dddddd'},
+ vivid:{'B-':'#0057ff','EC':'#ff1f5a','A':'#ffd000','SF':'#00b34a','P':'#ff7a00','N':'#8a2be2','2B-':'#66a3ff','2EC':'#ff8fab','IT':'#cccccc'}};
+const HPALS={viridis:['#fde725','#c2df23','#86d549','#52c569','#2ab07f','#1e9b8a','#25858e','#2d708e','#38588c','#433e85','#482173'],
+ inferno:['#fcffa4','#f6d746','#fca50a','#f37819','#dd513a','#bc3754','#932667','#6a176e','#420a68','#2c0a5a','#1b0c41'],
+ rainbow:['#e41a1c','#ff6a00','#ffb300','#ffe600','#b5e61d','#22b14c','#00a2a8','#1e7fd6','#3f48cc','#6a2ea8','#8b1a8b']};
+const DS={"themes": [["wall", "Wall chart", 0, "#ffffff", "#16191d", "#5d6670", "#d9dde2", "#f3f4f6", "#1f3a68", "#ffffff", "#c8322a", "#ffd166", "#fbe1e3", "#16191d"], ["plain", "Plain paper", 0, "#ffffff", "#111111", "#666666", "#e2e2e2", "#f5f5f5", "#ffffff", "#111111", "#0057d9", "#0057d9", "#fde2e2", "#111111"], ["notebook", "Lab notebook", 0, "#f4f6f3", "#1d2420", "#5f6b63", "#d5dbd4", "#e9ede8", "#234d3c", "#f4f6f3", "#1f6fb2", "#e9c46a", "#f6dede", "#1d2420"], ["blueprint", "Blueprint", 1, "#0f2747", "#e8f0fb", "#9fb4d0", "#2a4670", "#15315a", "#0a1d36", "#e8f0fb", "#5cc8ff", "#5cc8ff", "#3a2a4a", "#e8f0fb"], ["graphite", "Graphite", 1, "#1b1c1e", "#ecebe8", "#9a9a96", "#34363a", "#242528", "#2c2e32", "#ecebe8", "#f0b429", "#f0b429", "#3a2626", "#ecebe8"], ["contrast", "High contrast", 1, "#000000", "#ffffff", "#d6d6d6", "#8a8a8a", "#121212", "#000000", "#ffffff", "#ffd400", "#ffd400", "#4a0018", "#ffffff"], ["terminal", "Terminal", 1, "#07130c", "#d2f8dc", "#7fb592", "#1d3a28", "#0e2016", "#0b1f13", "#3ddc84", "#3ddc84", "#3ddc84", "#2a1d14", "#d2f8dc"]], "textcols": [["theme", "Theme default", "", ""], ["max", "Black / white", "#000000", "#ffffff"], ["navy", "Navy", "#1b2a4a", "#a9c2ee"], ["forest", "Forest green", "#1d4a35", "#97d6b2"], ["burgundy", "Burgundy", "#5a1a2a", "#f2a9ba"], ["slate", "Slate", "#3f4b59", "#c0cad6"], ["brown", "Brown", "#4a3222", "#e3c3a5"]], "headcols": [["theme", "Same as text", "", ""], ["accent", "Theme accent", "", ""], ["navy", "Navy", "#1b2a4a", "#a9c2ee"], ["red", "Red", "#b3261e", "#ff8a80"], ["blue", "Blue", "#1f5fbf", "#8ab4ff"], ["forest", "Forest green", "#1d4a35", "#97d6b2"], ["burgundy", "Burgundy", "#5a1a2a", "#f2a9ba"]], "fonts": [["eng", "Engineering", "Barlow", "Bahnschrift"], ["hum", "Humanist", "Source Sans 3", "Segoe UI"], ["serif", "Serif", "Source Serif 4", "Cambria"], ["mono", "Monospace", "JetBrains Mono", "Consolas"], ["read", "Readable", "Atkinson Hyperlegible", "Verdana"]], "cats": [["alkali", "Alkali metal", "#e4572e"], ["alkaline", "Alkaline earth metal", "#f3a712"], ["transition", "Transition metal", "#a8c686"], ["post", "Post-transition metal", "#669bbc"], ["metalloid", "Metalloid", "#c9b79c"], ["nonmetal", "Nonmetal", "#2ec4b6"], ["halogen", "Halogen", "#f6d55c"], ["noble", "Noble gas", "#b8a1d9"], ["lanthanide", "Lanthanide", "#f4a6c1"], ["actinide", "Actinide", "#c06c84"]], "stab": [["stable", "Has stable isotopes", "#5b8fb9"], ["primordial", "Radioactive, found in nature", "#e9c46a"], ["synthetic", "Radioactive, not primordial", "#e76f51"]]};
+const SKINS=DS.themes;
+const DEFS={hlt:'none',skin:'wall',pal:'classic',hpal:'viridis',cmode:'mode',labels:true,magic:true,gaps:true,fade:true,font:'eng',text:'theme',head:'theme',scm:'cat',mode:'full',nav:'tabs',flt:'all'};
+let S={...DEFS};try{Object.assign(S,JSON.parse(localStorage.getItem('nuc-set')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('nuc-set',JSON.stringify(S))}catch(e){}};
+const root=document.documentElement;
+const TH=()=>SKINS.find(t=>t[0]==S.skin)||SKINS[0];const isDark=()=>!!TH()[2];let FF='Barlow';
+function cssv(n){const v=getComputedStyle(document.body).getPropertyValue(n).trim(),m=v.match(/^light-dark\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/);return m?(isDark()?m[2]:m[1]):v}
+const hex=h=>{const v=parseInt(h.slice(1),16);return [v>>16,v>>8&255,v&255]};
+const lum=h=>{const [r,g,b]=hex(h);return 0.299*r+0.587*g+0.114*b};
+const inkOn=h=>lum(h)>150?'#111111':'#ffffff';
+const arrowC=h=>{if(lum(h)<170)return h;const [r,g,b]=hex(h);return 'rgb('+[r,g,b].map(v=>Math.round(v*0.72)).join(',')+')'};
+let MC={},HC=[],T={};
+const AB="1:1=99.9885,2=0.0115;2:3=0.000134,4=99.999866;3:6=7.59,7=92.41;4:9=100;5:10=19.9,11=80.1;6:12=98.93,13=1.07;7:14=99.636,15=0.364;8:16=99.757,17=0.038,18=0.205;9:19=100;10:20=90.48,21=0.27,22=9.25;11:23=100;12:24=78.99,25=10.00,26=11.01;13:27=100;14:28=92.223,29=4.685,30=3.092;15:31=100;16:32=94.99,33=0.75,34=4.25,36=0.01;17:35=75.76,37=24.24;18:36=0.3336,38=0.0629,40=99.6035;19:39=93.2581,40=0.0117,41=6.7302;20:40=96.941,42=0.647,43=0.135,44=2.086,46=0.004,48=0.187;21:45=100;22:46=8.25,47=7.44,48=73.72,49=5.41,50=5.18;23:50=0.250,51=99.750;24:50=4.345,52=83.789,53=9.501,54=2.365;25:55=100;26:54=5.845,56=91.754,57=2.119,58=0.282;27:59=100;28:58=68.077,60=26.223,61=1.1399,62=3.6346,64=0.9255;29:63=69.15,65=30.85;30:64=49.17,66=27.73,67=4.04,68=18.45,70=0.61;31:69=60.108,71=39.892;32:70=20.57,72=27.45,73=7.75,74=36.50,76=7.73;33:75=100;34:74=0.89,76=9.37,77=7.63,78=23.77,80=49.61,82=8.73;35:79=50.69,81=49.31;36:78=0.355,80=2.286,82=11.593,83=11.500,84=56.987,86=17.279;37:85=72.17,87=27.83;38:84=0.56,86=9.86,87=7.00,88=82.58;39:89=100;40:90=51.45,91=11.22,92=17.15,94=17.38,96=2.80;41:93=100;42:92=14.53,94=9.15,95=15.84,96=16.67,97=9.60,98=24.39,100=9.82;44:96=5.54,98=1.87,99=12.76,100=12.60,101=17.06,102=31.55,104=18.62;45:103=100;46:102=1.02,104=11.14,105=22.33,106=27.33,108=26.46,110=11.72;47:107=51.839,109=48.161;48:106=1.25,108=0.89,110=12.49,111=12.80,112=24.13,113=12.22,114=28.73,116=7.49;49:113=4.29,115=95.71;50:112=0.97,114=0.66,115=0.34,116=14.54,117=7.68,118=24.22,119=8.59,120=32.58,122=4.63,124=5.79;51:121=57.21,123=42.79;52:120=0.09,122=2.55,123=0.89,124=4.74,125=7.07,126=18.84,128=31.74,130=34.08;53:127=100;54:124=0.0952,126=0.0890,128=1.9102,129=26.4006,130=4.0710,131=21.2324,132=26.9086,134=10.4357,136=8.8573;55:133=100;56:130=0.106,132=0.101,134=2.417,135=6.592,136=7.854,137=11.232,138=71.698;57:138=0.08881,139=99.91119;58:136=0.185,138=0.251,140=88.450,142=11.114;59:141=100;60:142=27.152,143=12.174,144=23.798,145=8.293,146=17.189,148=5.756,150=5.638;62:144=3.07,147=14.99,148=11.24,149=13.82,150=7.38,152=26.75,154=22.75;63:151=47.81,153=52.19;64:152=0.20,154=2.18,155=14.80,156=20.47,157=15.65,158=24.84,160=21.86;65:159=100;66:156=0.056,158=0.095,160=2.329,161=18.889,162=25.475,163=24.896,164=28.260;67:165=100;68:162=0.139,164=1.601,166=33.503,167=22.869,168=26.978,170=14.910;69:169=100;70:168=0.123,170=2.982,171=14.09,172=21.68,173=16.103,174=32.026,176=12.996;71:175=97.401,176=2.599;72:174=0.16,176=5.26,177=18.60,178=27.28,179=13.62,180=35.08;73:181=99.988;74:180=0.12,182=26.50,183=14.31,184=30.64,186=28.43;75:185=37.40,187=62.60;76:184=0.02,186=1.59,187=1.96,188=13.24,189=16.15,190=26.26,192=40.78;77:191=37.3,193=62.7;78:190=0.012,192=0.782,194=32.86,195=33.78,196=25.21,198=7.36;79:197=100;80:196=0.15,198=9.97,199=16.87,200=23.10,201=13.18,202=29.86,204=6.87;81:203=29.52,205=70.48;82:204=1.4,206=24.1,207=22.1,208=52.4;83:209=100;90:232=100;92:234=0.0054,235=0.7204,238=99.2742";
+AB.split(';').forEach(s=>{const [z,l]=s.split(':');l.split(',').forEach(x=>{const [a,v]=x.split('=');const n=M.get(K(+z,+a-+z));if(n)n.ab=+v})});
+const BEX={'1-2':2.2246,'1-3':8.4818,'2-3':7.718,'2-4':28.2957,'3-6':31.994,'3-7':39.245,'4-9':58.165,'5-10':64.751,'5-11':76.205,'6-12':92.162,'6-13':97.108,'7-14':104.659,'7-15':115.492,'8-16':127.619,'8-17':131.763,'8-18':139.807,'9-19':147.801,'10-20':160.645,'20-40':342.052,'26-56':492.254,'26-58':509.945,'28-58':506.459,'28-62':545.259,'50-120':1020.546,'79-197':1559.4,'82-208':1636.43,'92-235':1783.87,'92-238':1801.695};
+const RADS=`1 3 b0.0186 x
+4 7 g477.6@10.4
+6 11 p0.960 g511@199.5
+6 14 b0.1565 x
+7 13 p1.199 g511@199.6
+8 15 p1.732 g511@199.8
+9 18 p0.634 g511@193.5
+11 22 p0.546 g1274.5@99.9 g511@180.7
+11 24 b1.393 g1368.6@100 g2754.0@99.9
+15 32 b1.711 x
+16 35 b0.167 x
+19 40 b1.311 g1460.8@10.7
+20 45 b0.257 x
+24 51 g320.1@9.9
+25 54 g834.8@99.98
+26 55 x
+26 59 b0.466 g1099.2@56.5 g1291.6@43.2
+27 57 g122.1@85.6 g136.5@10.7
+27 60 b0.318 g1173.2@99.85 g1332.5@99.98
+28 63 b0.0669 x
+30 65 g1115.5@50.0 g511@2.8
+31 68 p1.899 g511@178.3
+36 85 b0.687 g514.0@0.43
+38 90 b0.546 x
+39 90 b2.280 x
+40 95 b0.366 g756.7@54.4 g724.2@44.2
+41 95 b0.160 g765.8@99.8
+42 99 b1.214 g140.5@89 g739.5@12.1
+43 99 b0.294 x
+44 106 b0.039 x
+45 106 b3.54 g511.9@20.4 g621.9@9.9
+49 111 g171.3@90.7 g245.4@94.1
+51 125 b0.622 g427.9@29.6 g600.6@17.8
+53 125 g35.5@6.7
+53 129 b0.154 g39.6@7.5
+53 131 b0.606 g364.5@81.5 g637.0@7.2
+54 133 b0.346 g81.0@37
+55 134 b0.658 g604.7@97.6 g795.9@85.5
+55 137 b0.514 g661.7@85.1
+56 133 g356.0@62.1 g81.0@33.3
+56 140 b1.02 g537.3@24.4
+57 140 b1.35 g1596.2@95.4 g487.0@45.5
+58 144 b0.319 g133.5@11.1
+61 147 b0.225 x
+62 151 b0.076 x
+63 152 g121.8@28.5 g344.3@26.6 g1408.0@20.9
+77 192 b0.672 g316.5@82.9 g468.1@47.8
+81 204 b0.764 x
+81 207 b1.42 x
+81 208 b1.80 g2614.5@99.8 g583.2@85.0
+82 210 b0.063 g46.5@4.25
+82 211 b1.37 g404.9@3.8 g832.0@3.5
+82 212 b0.570 g238.6@43.6
+82 214 b1.02 g351.9@35.6 g295.2@18.4
+83 210 b1.162 x
+83 211 a6.623 g351.1@13
+83 212 b2.25 a6.051 g727.3@6.7
+83 213 b1.42 g440.5@26.1
+83 214 b3.27 g609.3@45.5 g1764.5@15.3 g1120.3@14.9
+84 210 a5.304 x
+84 212 a8.785 x
+84 214 a7.687 x
+84 216 a6.778 x
+84 218 a6.002 x
+86 219 a6.819 g271.2@10.8
+86 220 a6.288 x
+86 222 a5.490 x
+88 223 a5.716 g269.5@13.9
+88 224 a5.685 g241.0@4.1
+88 225 b0.32 g40.0@30
+88 226 a4.784 g186.2@3.6
+88 228 b0.039 x
+89 225 a5.830 x
+89 227 b0.045 x
+89 228 b2.08 g911.2@25.8 g969.0@15.8 g338.3@11.3
+90 227 a6.038 g236.0@12.9
+90 228 a5.423 g84.4@1.2
+90 229 a4.845 g193.5@4.4
+90 230 a4.687 g67.7@0.38
+90 232 a4.012 x
+90 234 b0.199 g63.3@3.7 g92.6@5.6
+91 234 b2.27 g1001.0@0.84
+92 233 a4.824 x
+92 234 a4.775 g53.2@0.12
+92 235 a4.398 g185.7@57.0 g143.8@11.0
+92 238 a4.198 g49.6@0.064
+93 237 a4.788 g86.5@12.4 g29.4@15
+94 238 a5.499 x
+94 239 a5.157 x
+94 241 b0.021 x
+95 241 a5.486 g59.5@35.9
+96 244 a5.805 x
+98 252 a6.118 x
+53 123 g159.0@83.3
+81 201 g167.4@10.0 g135.3@2.6
+31 67 g93.3@38.8 g184.6@21.4 g300.2@16.6
+38 85 g514.0@96.0
+34 75 g264.7@58.9 g136.0@58.5 g279.5@25.0
+39 88 g898.0@93.7 g1836.1@99.2
+48 109 g88.0@3.66
+58 139 g165.9@80.0
+80 203 b0.212 g279.2@81.6
+21 46 b0.357 g889.3@99.98 g1120.5@99.99
+44 103 b0.226 g497.1@91.0
+51 124 b2.30 g602.7@97.8 g1691.0@47.6
+52 132 b0.215 g228.2@88.0
+53 132 b2.14 g667.7@98.7 g772.6@75.6
+53 133 b1.24 g529.9@87.0
+53 135 b1.39 g1260.4@28.7 g1131.5@22.6
+54 135 b0.91 g249.8@90.0
+58 141 b0.581 g145.4@48.3
+60 147 b0.805 g91.1@28.0 g531.0@13.0
+19 42 b3.52 g1524.6@18.1
+19 43 b0.83 g372.8@86.8 g617.5@79.2
+20 47 b1.99 g1297.1@67.0
+38 91 b2.71 g1024.3@33.5 g749.8@23.7
+71 177 b0.498 g208.4@10.4 g113.0@6.2
+62 153 b0.808 g103.2@29.2
+67 166 b1.855 g80.6@6.6
+75 186 b1.07 g137.2@9.5
+75 188 b2.12 g155.0@15.6
+79 198 b0.961 g411.8@95.6
+29 64 b0.579 p0.653 g1345.8@0.48 g511@35.2
+37 82 p3.38 g776.5@15.1 g511@190
+55 136 b0.341 g818.5@99.7 g1048.1@79.6
+56 131 g496.3@46.8 g123.8@29.0
+58 143 b1.40 g293.3@42.8
+63 154 b1.85 g123.1@40.4 g1274.4@34.8
+63 155 b0.252 g86.5@30.7 g105.3@21.1
+65 160 b1.74 g879.4@30.1 g298.6@26.1
+69 170 b0.968 g84.3@2.5
+70 169 g63.1@44.1 g198.0@35.8
+72 181 b0.408 g482.2@80.5
+73 182 b0.522 g1121.3@35.2 g1221.4@27.2
+74 187 b1.31 g685.8@33.2 g479.5@26.6
+40 89 p0.902 g909.2@99.0 g511@45.5`;
+const RAD={};RADS.trim().split('\n').forEach(l=>{const [z,a,...it]=l.trim().split(/\s+/);const r={a:[],b:[],p:[],g:[],x:false};it.forEach(t=>{const k=t[0],v=t.slice(1);if(k=='x')r.x=true;else if(k=='g'){const [e,i]=v.split('@');r.g.push([+e,+i])}else r[k].push(+v)});RAD[z+'-'+a]=r});
+const Bm=(z,a)=>a==1?0:B(z,a);
+function phys(n){if(n.p)return n.p;const {Z,N,A}=n,meas=BEX[Z+'-'+A],b=meas??Bm(Z,A),bm=Bm(Z,A);
+ return n.p={B:b,meas:meas!=null,BA:A>0?b/A:0,me:Z*7.28897+N*8.07132-b,Qb:0.782+Bm(Z+1,A)-bm,Qe:Z>0?-0.782+Bm(Z-1,A)-bm:NaN,Qa:Z>2&&N>2?Bm(Z-2,A-4)+28.296-bm:NaN,Sn:N>0?bm-Bm(Z,A-1):NaN,Sp:Z>0?bm-Bm(Z-1,A-1):NaN,S2n:N>1?bm-Bm(Z,A-2):NaN,S2p:Z>1?bm-Bm(Z-2,A-2):NaN}}
+const CMS={ab:{t:'Natural abundance',f:n=>n.ab,lo:-4,hi:2,log:1,u:'%'},nz:{t:'Neutron excess N − Z',f:n=>n.N-n.Z,lo:-10,hi:60,u:''},ba:{t:'Binding energy per nucleon',f:n=>phys(n).BA,lo:5,hi:8.8,u:' MeV',m:1},qb:{t:'Qβ⁻',f:n=>phys(n).Qb,lo:-15,hi:15,u:' MeV',m:1,d:1},qa:{t:'Qα',f:n=>phys(n).Qa,lo:-10,hi:10,u:' MeV',m:1,d:1},sn:{t:'Neutron separation energy Sn',f:n=>phys(n).Sn,lo:-2,hi:20,u:' MeV',m:1},sp:{t:'Proton separation energy Sp',f:n=>phys(n).Sp,lo:-2,hi:20,u:' MeV',m:1}};
+const EOC={ee:'#3d85d6',eo:'#36a852',oe:'#f4c20d',oo:'#e65c78'},EOL={ee:'Even Z, even N',eo:'Even Z, odd N',oe:'Odd Z, even N',oo:'Odd Z, odd N'};
+const eo=n=>(n.Z%2?'o':'e')+(n.N%2?'o':'e');
+const lerpHex=(a,b,t)=>{const x=hex(a),y=hex(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+function ramp(st,t){t=Math.max(0,Math.min(1,t));const k=t*(st.length-1),i=Math.min(st.length-2,Math.floor(k));return lerpHex(st[i],st[i+1],k-i)}
+const SEQ=()=>HC.slice().reverse(),DIV=()=>['#2166ac','#67a9cf',T.dark?'#3a3f45':'#eeeeee','#ef8a62','#b2182b'];
+function colOf(n,cm){if(cm=='mode'||cm=='hl'){if(n.hl===Infinity)return T.stable;if(cm=='hl')return HC[HB.findIndex(b=>n.hl<b[0])];return MC[n.modes[0]?.[0]]||'#999999'}
+ if(cm=='eo')return EOC[eo(n)];const c=CMS[cm];let v=c.f(n);if(v==null||!isFinite(v))return T.dark?'#2a3139':'#d5d9de';if(c.log)v=Math.log10(v);return ramp(c.d?DIV():SEQ(),(v-c.lo)/(c.hi-c.lo))}
+function colr(n){if(!n.c){n.c=colOf(n,S.cmode);if(S.flt&&S.flt!='all'&&!passes(n))n.c=lerpHex(T.bg,n.c,0.13);n.t=inkOn(n.c);n.cc=colOf(n,S.cmode=='hl'?'hl':'mode');n.ct=inkOn(n.cc)}return n.c}
+const colc=n=>(colr(n),n.cc);
+function vtxt(n,cm,sh){if(cm=='mode'||cm=='hl')return hl1(n);if(cm=='eo')return sh?{ee:'e-e',eo:'e-o',oe:'o-e',oo:'o-o'}[eo(n)]:EOL[eo(n)];const v=CMS[cm].f(n);if(v==null||!isFinite(v))return '';return cm=='ab'?+v.toPrecision(3)+'%':cm=='nz'?String(v):v.toFixed(cm=='ba'?2:1)}
+const lab2=n=>n.vt??(n.vt=vtxt(n,S.cmode,1));
+const fmtE=m=>m<1?+(m*1000).toPrecision(3)+' keV':m.toFixed(2)+' MeV';
+function emis(n){const r=RAD[n.Z+'-'+n.A],out=[];if(n.hl===Infinity)return {out,g:'',none:true};const has=m=>n.modes.some(x=>x[0]==m&&x[1]>=1e-4);
+ if(has('A'))out.push(['α','A',r&&r.a.length?'alpha particles (helium-4 nuclei) at '+r.a.map(e=>e.toFixed(2)+' MeV').join(', '):'alpha particles (helium-4 nuclei)']);
+ if(has('B-')||has('B-N')||has('2B-'))out.push(['β⁻','B-',r&&r.b.length?'electrons with energies up to '+fmtE(r.b[0])+', plus antineutrinos':'electrons plus antineutrinos']);
+ if(has('EC')||has('2EC'))out.push([r&&r.p.length?'β⁺':'EC/β⁺','EC',r&&r.p.length?'positrons up to '+fmtE(r.p[0])+'; each one annihilates into two 511 keV photons':'electron capture (X-rays and a neutrino) and/or positrons']);
+ if(has('SF'))out.push(['fission','SF','two fission fragments, prompt neutrons and gamma rays']);
+ if(has('B-N')||has('N'))out.push(['n','N','free neutrons']);if(has('P'))out.push(['p','P','free protons']);
+ const gl=r?r.g.filter(x=>x[0]!=511):[];let g;
+ if(gl.length)g=gl.map(x=>`${x[0]} keV (${x[1]}% of decays)`).join(', ');else if(r&&r.g.length)g='only the 511 keV annihilation photons';else if(r&&r.x)g='none significant: essentially a pure '+(has('A')?'alpha':has('B-')?'beta':'X-ray')+' emitter';else g=n.model?'possible; no data in this chart':'likely, if the daughter is left excited (line data not included for this nuclide)';
+ return {out,g,gl,known:!!r}}
+function relShort(n){const r=RAD[n.Z+'-'+n.A],p=[];for(const [m] of n.modes.filter(x=>x[1]>=1e-4)){if(m=='A')p.push('α'+(r&&r.a.length?' '+r.a[0].toFixed(2)+' MeV':''));else if(m=='B-')p.push('β⁻'+(r&&r.b.length?' ≤'+fmtE(r.b[0]):''));else if(m=='EC')p.push(r&&r.p.length?'β⁺ + 511 keV γ':'EC/β⁺');else if(m=='SF')p.push('fission');}
+ const gl=r?r.g.filter(x=>x[0]!=511).slice(0,2):[];gl.forEach(x=>p.push('γ '+x[0]+' keV'));if(r&&r.x)p.push('no strong γ');return p.join(' · ')}
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=s=>String(s).replace(/./g,c=>SUP[c]||c);
+function fmt(t,sh){if(!isFinite(t))return 'Stable';const p=sh?3:4,y=t/YR,ex=v=>{const e=Math.floor(Math.log10(v));return (v/10**e).toFixed(sh?1:2)+'×10'+sup(e)};
+ if(y>=1e5)return ex(y)+' y';if(y>=1)return +y.toPrecision(p)+' y';if(t>=86400)return +(t/86400).toPrecision(p)+' d';if(t>=3600)return +(t/3600).toPrecision(p)+' h';if(t>=60)return +(t/60).toPrecision(p)+' min';if(t>=1)return +t.toPrecision(p)+' s';if(t>=1e-3)return +(t*1e3).toPrecision(p)+' ms';if(t>=1e-6)return +(t*1e6).toPrecision(p)+' µs';if(t>=1e-9)return +(t*1e9).toPrecision(p)+' ns';return ex(t)+' s'}
+const hlS=(n,sh)=>(n.model&&isFinite(n.hl)?'≈':'')+fmt(n.hl,sh);
+const hl1=n=>n.h1||(n.h1=hlS(n,1));
+function rel(t){if(!isFinite(t))return 'never happens';const y=t/YR;if(y>1.38e10)return 'takes longer than the age of the universe';if(y>1e9)return 'takes about as long as the Earth has existed';if(y>3e5)return 'takes longer than modern humans have existed';if(y>5000)return 'takes longer than recorded history';if(y>80)return 'outlasts a human lifetime';if(y>=1)return 'plays out over years';if(t>=7*86400)return 'plays out over weeks to months';if(t>=86400)return 'plays out over days';if(t>=3600)return 'plays out over hours';if(t>=60)return 'is over in minutes';if(t>=1)return 'is over in seconds';if(t>=1e-3)return 'is over in a fraction of a second';return 'happens almost instantly'}
+const pct=f=>{const v=f*100;return (v<0.001?v.toExponential(1):+v.toPrecision(3))+'%'};
+const nm=n=>n.Z==0?'Neutron':SYM[n.Z]+'-'+n.A;
+const $=id=>document.getElementById(id);
+const G=Array.from({length:ZMAX+1},()=>[]);ALL.forEach(n=>G[n.Z][n.N]=n);
+const STZ=new Set(ALL.filter(n=>n.hl===Infinity).map(n=>n.Z));
+let PAR=null;
+function parentsOf(r){if(!PAR){PAR=new Map();for(const p of ALL)for(const [m,f] of p.modes){const d=DZ[m];if(m=='SF'||f<1e-4||!d)continue;const k=K(p.Z+d[0],p.N+d[1]);if(!PAR.has(k))PAR.set(k,[]);PAR.get(k).push(p)}}
+ return (PAR.get(K(r.Z,r.N))||[]).slice().sort((x,y)=>x.model-y.model||y.hl-x.hl).slice(0,12)}
+
+/* ---------- theme + colour cache ---------- */
+const off=document.createElement('canvas');off.width=NMAX+1;off.height=ZMAX+1;const ox=off.getContext('2d');
+function buildOff(){const W=NMAX+1,id=ox.createImageData(W,ZMAX+1),d=id.data,bg=hex(T.bg);for(const n of ALL){const c=hex(n.c),a=S.fade&&n.model?0.5:1,i=((ZMAX-n.Z)*W+n.N)*4;d[i]=c[0]*a+bg[0]*(1-a);d[i+1]=c[1]*a+bg[1]*(1-a);d[i+2]=c[2]*a+bg[2]*(1-a);d[i+3]=255}ox.putImageData(id,0,0)}
+function applyTheme(){const th=TH(),d=!!th[2],bs=document.body.style,pickc=(list,k)=>{const e=list.find(x=>x[0]==k);return e&&e[2]?(d?e[3]:e[2]):''};
+ const V={'--bg':th[3],'--ink':pickc(DS.textcols,S.text)||th[4],'--mute':th[5],'--line':th[6],'--card':th[7],'--band':th[8],'--bandInk':th[9],'--acc':th[10],'--acc2':th[11],'--pink':th[12]};
+ V['--head']=S.head=='accent'?th[10]:(pickc(DS.headcols,S.head)||V['--ink']);for(const k in V)bs.setProperty(k,V[k]);bs.colorScheme=d?'dark':'light';document.documentElement.style.background=th[3];
+ const f=DS.fonts.find(x=>x[0]==S.font)||DS.fonts[0];FF=f[2];bs.setProperty('--font',`"${f[2]}","${f[3]}"`);document.body.dataset.skin=S.skin;MC={...PALS[S.pal]};MC['B-N']=MC['B-'];HC=HPALS[S.hpal];
+ T={bg:V['--bg'],ink:V['--ink'],mute:V['--mute'],acc:V['--acc'],line:V['--line'],stable:th[13],dark:d};
+ for(const n of ALL){n.c=null;n.vt=null;colr(n)}X.forEach(n=>{n.c=null;n.vt=null});buildOff()}
+applyTheme();
+
+/* ---------- chart ---------- */
+const cv=$('cv'),cx=cv.getContext('2d'),cw=$('cw');
+const V={s:4,x:0,y:0};let sel=null,dpr=1,raf=0,cw0=0,ch0=0;
+function size(){dpr=window.devicePixelRatio||1;cw0=cv.clientWidth;ch0=cv.clientHeight;cv.width=cw0*dpr;cv.height=ch0*dpr;req()}
+function fit(){const w=cw0,h=ch0;V.s=Math.min(w/(NMAX+4),h/(ZMAX+4));V.x=(w-(NMAX+1)*V.s)/2+V.s;V.y=(h-(ZMAX+1)*V.s)/2;req()}
+function focus(Z,N,s){V.s=s||Math.max(V.s,30);V.x=cw0/2-(N+0.5)*V.s;V.y=ch0/2-(ZMAX-Z+0.5)*V.s;req()}
+const req=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+const F1=s=>`600 ${Math.min(s*0.26,16)}px "${FF}",sans-serif`,F2=s=>`400 ${Math.min(s*0.17,12)}px "${FF}",sans-serif`;
+function cardLines(n){if(n.cl)return n.cl;const r=RAD[n.Z+'-'+n.A],L=[],q=n.model?'?':'';
+ if(n.hl===Infinity){L.push('Stable');if(n.ab!=null)L.push(n.ab+'%')}
+ else{L.push(hlS(n,1));for(const [m,f] of n.modes){if(f<1e-4)continue;let lb=m=='EC'?(r&&r.p.length?'β⁺':'ε'):m=='B-N'?'βn':m=='SF'?'sf':ML[m],e='';
+   if(r){if(m=='A'&&r.a.length)e=' '+r.a.map(x=>x.toFixed(3)).join(', ');else if(m=='B-'&&r.b.length)e=' '+r.b.map(x=>+x.toPrecision(3)).join(', ');else if(m=='EC'&&r.p.length)e=' '+r.p[0]}
+   L.push(lb+q+e+(f<0.995?' ('+pct(f)+')':''))}
+  if(r&&r.g.length){const g=r.g.filter(x=>x[0]!=511).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>Math.round(x[0]));L.push(g.length?'γ '+g.join(', '):'γ 511 (annih.)')}else if(r&&r.x)L.push('no γ');else if(!n.model)L.push('γ ?');
+  if(n.ab!=null)L.push(n.ab+'%')}
+ return n.cl=L}
+function fitT(t,w){if(cx.measureText(t).width<=w)return t;while(t.length>1&&cx.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
+function cards(r0,r1,n0,n1,s){const pad=s*0.07,f1=Math.min(s*0.15,24),f2=Math.min(s*0.1,15),lh=f2*1.28,w=s-2*pad;
+ cx.strokeStyle=T.ink;cx.globalAlpha=0.45;cx.lineWidth=1;cx.beginPath();
+ for(let r=r0;r<=r1;r++){const row=G[ZMAX-r];for(let N=n0;N<=n1;N++)if(row[N])cx.rect(V.x+N*s+0.5,V.y+r*s+0.5,s-1,s-1)}cx.stroke();cx.globalAlpha=1;
+ cx.textAlign='left';cx.textBaseline='top';
+ for(let r=r0;r<=r1;r++){const Z=ZMAX-r,row=G[Z];for(let N=n0;N<=n1;N++){const n=row[N];if(!n)continue;const x=V.x+N*s+pad,bot=V.y+(r+1)*s-pad;let y=V.y+r*s+pad;
+  cx.fillStyle=S.fade&&n.model?T.ink:n.t;cx.font=`700 ${f1}px "${FF}",sans-serif`;cx.fillText(fitT(Z==0?'n 1':SYM[Z]+' '+n.A,w),x,y);y+=f1*1.25;
+  const L=cardLines(n);L.forEach((t,i)=>{if(y+lh>bot+2)return;cx.font=`${i==0?600:400} ${i==0?f2*1.1:f2}px "${FF}",sans-serif`;cx.fillText(fitT(t,w),x,y);y+=i==0?lh*1.15:lh})}}}
+function draw(){raf=0;const w=cw0,h=ch0,s=V.s;if(!w)return;
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=T.bg;cx.fillRect(0,0,w,h);
+ const n0=Math.max(0,Math.floor(-V.x/s)),n1=Math.min(NMAX,Math.ceil((w-V.x)/s)),r0=Math.max(0,Math.floor(-V.y/s)),r1=Math.min(ZMAX,Math.ceil((h-V.y)/s));
+ if(s<8){cx.imageSmoothingEnabled=false;cx.drawImage(off,V.x,V.y,(NMAX+1)*s,(ZMAX+1)*s)}
+ else{const g=S.gaps?Math.max(1,s*0.06):0,q=s-g,o=g/2,B1=new Map(),B2=new Map();
+  for(let r=r0;r<=r1;r++){const row=G[ZMAX-r],y=V.y+r*s+o;for(let N=n0;N<=n1;N++){const n=row[N];if(!n)continue;const bk=S.fade&&n.model?B2:B1;let a=bk.get(n.c);if(!a)bk.set(n.c,a=[]);a.push(V.x+N*s+o,y)}}
+  for(const [B,al] of [[B1,1],[B2,0.5]]){cx.globalAlpha=al;for(const [c,a] of B){cx.fillStyle=c;cx.beginPath();for(let i=0;i<a.length;i+=2)cx.rect(a[i],a[i+1],q,q);cx.fill()}}
+  cx.globalAlpha=1;
+  if(S.labels&&s>=86)cards(r0,r1,n0,n1,s);
+  else if(S.labels&&s>=24){const two=s>=42;cx.textAlign='center';cx.textBaseline='middle';
+   for(const pass of two?[1,2]:[1]){cx.font=pass==1?F1(s):F2(s);
+    for(let r=r0;r<=r1;r++){const Z=ZMAX-r,row=G[Z],y=V.y+r*s+s/2+(two?(pass==1?-s*0.13:s*0.17):0);for(let N=n0;N<=n1;N++){const n=row[N];if(!n)continue;cx.fillStyle=S.fade&&n.model?T.ink:n.t;cx.fillText(pass==1?(Z==0?'n':SYM[Z]+n.A):lab2(n),V.x+N*s+s/2,y)}}}}}
+ if(S.magic){cx.strokeStyle=T.ink;cx.globalAlpha=0.35;cx.lineWidth=1;cx.setLineDash([4,4]);cx.beginPath();
+  for(const m of [2,8,20,28,50,82,126]){const two=s>=6;if(m<=ZMAX){const y=V.y+(ZMAX-m)*s+(two?0:s/2);cx.moveTo(0,y);cx.lineTo(w,y);if(two){cx.moveTo(0,y+s);cx.lineTo(w,y+s)}}const x=V.x+m*s+(two?0:s/2);cx.moveTo(x,0);cx.lineTo(x,h);if(two){cx.moveTo(x+s,0);cx.lineTo(x+s,h)}}
+  cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}
+ if(sel&&S.hlt!='none'){cx.fillStyle=T.acc;cx.globalAlpha=0.35;cx.beginPath();for(let r=r0;r<=r1;r++){const row=G[ZMAX-r];for(let N=n0;N<=n1;N++){const n=row[N];if(n&&n!==sel&&(S.hlt=='z'?n.Z==sel.Z:S.hlt=='n'?n.N==sel.N:n.A==sel.A))cx.rect(V.x+N*s,V.y+r*s,s,s)}}cx.fill();cx.globalAlpha=1}
+ if(sel){const x=V.x+sel.N*s,y=V.y+(ZMAX-sel.Z)*s;cx.strokeStyle=T.acc;cx.lineWidth=3;cx.strokeRect(x-1.5,y-1.5,s+3,s+3)}
+ if(s>=86)return;
+ cx.fillStyle=T.bg;cx.globalAlpha=0.85;cx.fillRect(0,h-20,w,20);cx.fillRect(0,0,34,h-20);cx.globalAlpha=1;
+ cx.fillStyle=T.mute;cx.font='12px "${FF}",sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+ const st=[1,2,5,10,20,50].find(k=>k*s>=34)||50;for(let N=Math.ceil(n0/st)*st;N<=n1;N+=st){const x=V.x+(N+0.5)*s;if(x>40)cx.fillText('N '+N,x,h-10)}
+ const zs=[1,2,5,10,20].find(k=>k*s>=16)||20;for(let Z=Math.ceil((ZMAX-r1)/zs)*zs;Z<=ZMAX-r0;Z+=zs){const y=V.y+(ZMAX-Z+0.5)*s;if(y<h-24)cx.fillText(s>=14?SYM[Z]:Z,17,y)}}
+let rsT=0;new ResizeObserver(()=>{const first=!cv.width;if(first){size();fit();return}clearTimeout(rsT);rsT=setTimeout(size,80)}).observe(cw);
+function zoomAt(px,py,f){const ns=Math.min(200,Math.max(1,V.s*f));f=ns/V.s;V.x=px-(px-V.x)*f;V.y=py-(py-V.y)*f;V.s=ns;req()}
+const P=new Map();let moved=0,pin=null,rect=null;
+const pt=e=>({x:e.clientX-rect.left,y:e.clientY-rect.top});
+const pinf=()=>{const [a,b]=[...P.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}};
+cv.addEventListener('pointerdown',e=>{rect=cv.getBoundingClientRect();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,pt(e));if(P.size==1)moved=0;if(P.size==2)pin=pinf()});
+cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const q=pt(e);
+ if(P.size==1){V.x+=q.x-p.x;V.y+=q.y-p.y;moved+=Math.abs(q.x-p.x)+Math.abs(q.y-p.y)}
+ p.x=q.x;p.y=q.y;if(P.size==2&&pin){const n=pinf();zoomAt(n.cx,n.cy,n.d/pin.d);V.x+=n.cx-pin.cx;V.y+=n.cy-pin.cy;pin=n;moved=99}req()});
+const up=e=>{if(!P.has(e.pointerId))return;if(P.size==1&&moved<8&&e.type=='pointerup'){const q=pt(e),N=Math.floor((q.x-V.x)/V.s),Z=ZMAX-Math.floor((q.y-V.y)/V.s),n=G[Z]?.[N];if(n)pick(n,false)}P.delete(e.pointerId);if(P.size<2)pin=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();rect=cv.getBoundingClientRect();const q=pt(e);zoomAt(q.x,q.y,Math.exp(-e.deltaY*0.0015))},{passive:false});
+$('zi').onclick=()=>zoomAt(cw0/2,ch0/2,1.6);$('zo').onclick=()=>zoomAt(cw0/2,ch0/2,1/1.6);$('zr').onclick=fit;
+$('cm').value=S.cmode;$('hlt').value=S.hlt;$('hlt').onchange=e=>{S.hlt=e.target.value;save();req()};$('cm').onchange=e=>{S.cmode=e.target.value;save();refresh()};
+const PRE=[['Card view: U-235',92,143,130],['Light nuclei',4,5,40],['Iron peak',26,30,32],['Fission products',52,80,26],['Lead to uranium',87,136,28],['Transuranics',98,152,30],['Superheavy',112,170,30]];
+$('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.i];focus(p[1],p[2],p[3])};
+function legend(){const lg=$('lg'),sw=(c,l)=>`<span><i class="sw" style="background:${c}"></i>${l}</span>`;
+ if(S.cmode=='mode')lg.innerHTML=[['Stable',T.stable],['β⁻',MC['B-']],['EC / β⁺',MC.EC],['α',MC.A],['Spontaneous fission',MC.SF],['Proton emission',MC.P],['Neutron emission',MC.N],['Double β (very long-lived)',MC['2B-']]].map(x=>sw(x[1],x[0])).join('')+(S.magic?'<span>Dashed lines: magic numbers</span>':'');
+ else if(S.cmode=='hl')lg.innerHTML=sw(T.stable,'Stable')+HB.map((b,i)=>sw(HC[i],b[1])).join('');
+ else if(S.cmode=='eo')lg.innerHTML=Object.keys(EOC).map(k=>sw(EOC[k],EOL[k])).join('');
+ else{const c=CMS[S.cmode],st=c.d?DIV():SEQ();lg.innerHTML=`<span><b>${c.t}</b>${c.m?' (mass-model estimate)':''}</span><span style="gap:8px">${c.log?'0.0001%':c.lo+c.u}<i class="grad" style="background:linear-gradient(90deg,${st.join(',')})"></i>${c.log?'100%':c.hi+c.u}</span>`+(S.cmode=='ab'?sw(T.dark?'#2a3139':'#d5d9de','Not found in nature'):'')}}
+
+function mainPath(n){const p=[n],seen=new Set([K(n.Z,n.N)]);let c=n;while(isFinite(c.hl)&&p.length<60){const m=c.modes.filter(x=>x[0]!='SF')[0];if(!m||c.modes[0][0]=='SF')break;const d=dau(c,m[0]);if(!d||seen.has(K(d.Z,d.N)))break;seen.add(K(d.Z,d.N));p.push(d);c=d}return p}
+function pick(n,center){sel=n;if(center)focus(n.Z,n.N,Math.max(V.s,34));req();
+ const c=colr(n),note=NOTES[n.Z+'-'+n.A],mp=mainPath(n),p=phys(n),e=emis(n);
+ const modes=n.modes.map(([m,f])=>{const d=m=='SF'?null:dau(n,m);return `<div class="mrow"><i class="sw" style="background:${MC[m]}"></i><b>${ML[m]}</b> ${pct(f)} ${d?`→ <button class="link" data-z="${d.Z}" data-n="${d.N}">${nm(d)}</button>`:m=='SF'?'→ fission fragments':''}</div>`}).join('');
+ $('info').innerHTML=`<div class="big"><div class="tile" style="background:${c};color:${n.t}"><span><small>${n.A}</small>${n.Z==0?'n':SYM[n.Z]}</span></div><div><h2>${nm(n)}</h2><div style="color:var(--mute)">${NAME[n.Z]}${n.model?' · model estimate':''}</div></div></div>
+ <div><div class="kv"><div><b>Protons Z</b>${n.Z}</div><div><b>Neutrons N</b>${n.N}</div><div><b>Mass number A</b>${n.A}</div><div><b>Half-life</b>${hlS(n)}</div><div><b>Spin-parity Jπ</b>${n.Z%2==0&&n.N%2==0?'0⁺':'not included'}</div><div><b>Natural abundance</b>${n.ab!=null?n.ab+'%':n.hl===Infinity?'—':'0 (not primordial)'}</div><div><b>Even/odd</b>${EOL[eo(n)]}</div>${isFinite(n.hl)?`<div><b>Decay constant λ</b>${sci(lam(n))} s⁻¹</div><div><b>Mean life τ</b>${fmt(1/lam(n))}</div><div><b>Specific activity</b>${actStr(lam(n)*NA/n.A).replace(' · ','<br>')} per g</div>`:''}</div>
+ ${n.modes.length?`<div class="modes">${modes}</div>`:'<p style="margin:0 0 12px">Stable: no observed decay.</p>'}
+ ${mp.length>1?`<div class="path"><b>Main path:</b> ${mp.map(nm).join(' → ')}</div>`:''}
+ <div class="rad"><h4>Radiation released</h4>${e.none?'<p style="margin:0">None: this nuclide is stable.</p>':e.out.map(([l,m,d])=>`<div class="mrow"><span class="pill" style="background:${MC[m]};color:${inkOn(MC[m])}">${l}</span><span>${d}</span></div>`).join('')+`<div class="mrow"><span class="pill gam">γ</span><span>Gamma rays: ${e.g}</span></div>`}</div>
+ <details class="key"><summary>Mass and energy values</summary><div class="kv" style="margin-top:8px">${[['Binding energy B',p.B,2,!p.meas],['B per nucleon',p.BA,3,!p.meas],['Mass excess Δ',p.me,2,!p.meas],['Qβ⁻',p.Qb,2,1],['QEC',p.Qe,2,1],['Qα',p.Qa,2,1],['Sn',p.Sn,2,1],['Sp',p.Sp,2,1],['S2n',p.S2n,2,1],['S2p',p.S2p,2,1]].map(([l,v,d,m])=>`<div><b>${l}</b>${isFinite(v)?(m?'≈':'')+(+v).toFixed(d)+' MeV':'—'}</div>`).join('')}</div><p class="note">${p.meas?'B, B/A and Δ are measured values. ':''}Values marked ≈ come from the liquid-drop mass formula and can be off by a few MeV. See Help for what each one means.</p></details>
+ ${note?`<p class="note">${note}</p>`:''}${n.model?'<p class="note">Values for this nuclide come from a simple physics model, not measurement, and may be off by orders of magnitude.</p>':''}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" id="gochain">Show decay chain</button><button class="btn" id="favb" aria-pressed="${FAV.includes(keyOf(n))}">${FAV.includes(keyOf(n))?'★ Saved':'☆ Save'}</button><button class="btn" id="copyb">Copy details</button><button class="btn" id="linkb">Copy link</button>${isFinite(n.hl)?'<button class="btn" id="calcb">Decay calculator</button>':''}</div></div>`;
+ addRecent(n);
+ $('gochain').onclick=()=>{tab('chains');chooseEl(n.Z,n)};
+ $('favb').onclick=()=>{toggleFav(n);pick(n,false)};
+ $('copyb').onclick=()=>{const t=[nm(n)+' ('+NAME[n.Z]+')','Z = '+n.Z+', N = '+n.N+', A = '+n.A,'Half-life: '+hlS(n),...n.modes.map(([m,f])=>'Decay: '+ML[m]+' '+pct(f)+(m!='SF'&&dau(n,m)?' → '+nm(dau(n,m)):'')),...e.out.map(x=>x[0]+': '+x[2]),e.none?'':'γ: '+e.g].filter(Boolean).join('\n');
+  navigator.clipboard?.writeText(t).then(()=>{$('copyb').textContent='Copied'},()=>{$('copyb').textContent='Copy blocked'})};
+ $('linkb').onclick=()=>{const u=location.href.split('#')[0]+'#'+(n.Z?SYM[n.Z]:'n')+'-'+n.A;navigator.clipboard?.writeText(u).then(()=>{$('linkb').textContent='Link copied'},()=>{$('linkb').textContent='Copy blocked'})};
+ if($('calcb'))$('calcb').onclick=()=>{tab('tools');$('knuc').value=nm(n);runCalc()}}
+$('info').onclick=e=>{const b=e.target.closest('.link');if(b)pick(get(+b.dataset.z,+b.dataset.n),true)};
+function parseQ(q){q=q.trim().toLowerCase().replace(/\s+/g,'');let m,el,A;if(m=q.match(/^([a-z]+)-?(\d+)$/)){el=m[1];A=+m[2]}else if(m=q.match(/^(\d+)-?([a-z]+)$/)){A=+m[1];el=m[2]}else return null;
+ const al={aluminum:13,cesium:55,sulphur:16};let Z=al[el]??SYM.findIndex(s=>s.toLowerCase()==el);if(Z<0)Z=NAME.findIndex(s=>s.toLowerCase()==el);if(Z<0)return null;return G[Z]?.[A-Z]||null}
+$('sf').onsubmit=e=>{e.preventDefault();const i=$('q'),n=parseQ(i.value);if(n){pick(n,true);i.setCustomValidity('')}else{i.setCustomValidity('Not found. Try a form like U-235 or 60Co.');i.reportValidity()}};
+$('q').oninput=e=>e.target.setCustomValidity('');
+
+/* ---------- settings ---------- */
+function setUI(){$('skins').innerHTML=SKINS.map(t=>`<button data-k="${t[0]}" aria-pressed="${S.skin==t[0]}"><span class="prev" style="background:${t[3]}"><i style="background:${t[8]}"></i><i style="background:${t[10]}"></i><i style="background:${PALS[S.pal]['B-']}"></i><i style="background:${PALS[S.pal].A}"></i></span>${t[1]}</button>`).join('');
+ $('s-pal').value=S.pal;$('s-hpal').value=S.hpal;$('s-font').value=S.font;$('s-text').value=S.text;$('s-head').value=S.head;['labels','magic','gaps','fade'].forEach(k=>$('s-'+k).checked=S[k])}
+['font','text','head'].forEach(k=>$('s-'+k).onchange=e=>{S[k]=e.target.value;change()});
+$('setb').onclick=()=>{const p=$('setp');p.hidden=!p.hidden;$('setb').setAttribute('aria-expanded',!p.hidden);if(!p.hidden)setUI()};
+$('setx').onclick=()=>{$('setp').hidden=true;$('setb').setAttribute('aria-expanded','false')};
+$('skins').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.skin=b.dataset.k;change()};
+$('s-pal').onchange=e=>{S.pal=e.target.value;change()};$('s-hpal').onchange=e=>{S.hpal=e.target.value;if(S.cmode!='hl'){S.cmode='hl';$('cm').value='hl'}change()};
+['labels','magic','gaps','fade'].forEach(k=>$('s-'+k).onchange=e=>{S[k]=e.target.checked;change()});
+$('sreset').onclick=()=>{S={...DEFS};$('cm').value=S.cmode;$('hlt').value=S.hlt;$('hlt').onchange=e=>{S.hlt=e.target.value;save();req()};change()};
+function change(){save();setUI();refresh()}
+function refresh(){applyTheme();if(!$('p-simple').hidden)renderSimple();statsOK=false;if(!$('p-stats').hidden)renderStats();if(!$('p-help').hidden)buildFigs();legend();req();if(sel)pick(sel,false);if(curEl&&!$('p-chains').hidden)chooseEl(curEl,curC)}
+
+/* ---------- decay chains ---------- */
+function pos(Z){if(Z==1)return [1,1];if(Z==2)return [1,18];if(Z<=4)return [2,Z-2];if(Z<=10)return [2,Z+8];if(Z<=12)return [3,Z-10];if(Z<=18)return [3,Z];if(Z<=36)return [4,Z-18];if(Z<=54)return [5,Z-36];if(Z<=56)return [6,Z-54];if(Z<=71)return [9,Z-54];if(Z<=86)return [6,Z-68];if(Z<=88)return [7,Z-86];if(Z<=103)return [10,Z-86];return [7,Z-100]}
+$('pt').innerHTML=Array.from({length:118},(_,i)=>{const Z=i+1,[r,c]=pos(Z);return `<button data-z="${Z}" style="grid-row:${r};grid-column:${c}" class="${STZ.has(Z)?'':'ro'}" aria-pressed="false" title="${NAME[Z]}"><small>${Z}</small>${SYM[Z]}</button>`}).join('')+'<div class="gap" style="grid-row:8"></div>';
+const DEF={1:3,6:14,19:40,27:60,38:90,43:99,53:131,55:137,61:147,82:210,84:210,86:222,88:226,90:232,92:238,93:237,94:239,95:241,98:252};
+let curEl=0,curC=null,view='main',stepI=0,timer=0,CH=null;
+function chooseEl(Z,n){curEl=Z;document.querySelectorAll('#pt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==Z));
+ const iso=G[Z].filter(Boolean);
+ if(!n){n=DEF[Z]&&G[Z][DEF[Z]-Z];if(!n){const ev=iso.filter(x=>!x.model&&isFinite(x.hl)),pool=ev.length?ev:iso.filter(x=>isFinite(x.hl));n=pool.slice().sort((a,b)=>b.hl-a.hl)[0]||iso[0]}}
+ $('iso').innerHTML=iso.map(x=>{const c=colc(x);return `<button data-n="${x.N}" class="${x.model?'mdl':''}" style="background:${c};color:${x.ct}" aria-pressed="${x===n}" title="${nm(x)} · ${hlS(x)}">${x.A}</button>`}).join('');
+ renderChain(n)}
+$('pt').onclick=e=>{const b=e.target.closest('button');if(b)chooseEl(+b.dataset.z)};
+$('iso').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#iso button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderChain(G[curEl][+b.dataset.n])};
+function chainOf(r){const nodes=[r],idx=new Map([[K(r.Z,r.N),0]]),edges=[];let fis=false;
+ for(let i=0;i<nodes.length&&nodes.length<160;i++){const n=nodes[i];for(const [m,f] of n.modes){if(f<1e-5)continue;if(m=='SF'){fis=true;continue}const d=dau(n,m);if(!d)continue;const k=K(d.Z,d.N);if(!idx.has(k)){idx.set(k,nodes.length);nodes.push(d)}edges.push({a:n,b:nodes[idx.get(k)],m,f})}}
+ return {nodes,edges,fis}}
+function branchText(d,ms){const p=[d];let c=d;while(!ms.has(K(c.Z,c.N))&&isFinite(c.hl)&&p.length<12){const m=c.modes.find(x=>x[0]!='SF');if(!m)break;const nx=dau(c,m[0]);if(!nx)break;p.push(nx);c=nx}
+ return p.map(nm).join(' → ')+(ms.has(K(c.Z,c.N))?' (rejoins the main path)':'')}
+const stopPlay=()=>{clearInterval(timer);timer=0;const b=$('play');if(b)b.textContent='Play'};
+function renderChain(r){stopPlay();curC=r;stepI=0;const ch=chainOf(r),mp=mainPath(r),ms=new Set(mp.map(n=>K(n.Z,n.N)));CH={...ch,mp,ms,r};const {nodes,fis}=ch,el=$('chain');
+ const ends=nodes.filter(n=>n.hl===Infinity);let a=0,b=0;for(let i=0;i<mp.length-1;i++){if(mp[i+1].A==mp[i].A-4)a++;else if(mp[i+1].A==mp[i].A)b++}
+ const slow=mp.filter(n=>isFinite(n.hl)).sort((x,y)=>y.hl-x.hl)[0],slow2=mp.slice(1).filter(n=>isFinite(n.hl)).sort((x,y)=>y.hl-x.hl)[0];
+ const parents=parentsOf(r),branches=nodes.length>mp.length,gem=mp.filter(n=>RAD[n.Z+'-'+n.A]?.g.some(x=>x[0]!=511&&x[1]>=10)).map(n=>{const g=RAD[n.Z+'-'+n.A].g.filter(x=>x[0]!=511).sort((x,y)=>y[1]-x[1])[0];return `${nm(n)} (${g[0]} keV)`});
+ const lmin=-9,lmax=18,bw=t=>Math.max(3,Math.min(100,(Math.log10(t)-lmin)/(lmax-lmin)*100));
+ el.innerHTML=`<div class="chead"><div><div style="color:var(--mute)">${NAME[r.Z]}${r.model?' · model estimate':''}</div><h2>${nm(r)} ${r.hl===Infinity?'is stable':'decay chain'}</h2></div><button class="btn" id="onchart">View on chart</button></div>
+ ${r.hl===Infinity?`<p>${nm(r)} does not decay.${parents.length?' Nuclides that decay into it:':''}</p>`:`<p class="lead">${mp.length>1?`${nm(r)} turns into <b>${nm(mp[mp.length-1])}</b>${mp[mp.length-1].hl===Infinity?' (stable)':''} in <b>${mp.length-1} step${mp.length>2?'s':''}</b>.`:`${nm(r)} mainly ends by spontaneous fission.`} ${mp.length>1?`Along the main path it gives off <b>${a} alpha</b> and <b>${b} beta</b> particle${b==1?'':'s'}${gem.length?`, and the strongest gamma-ray emitter${gem.length>1?'s are':' is'} ${gem.length>1?gem.slice(0,-1).join(', ')+' and '+gem[gem.length-1]:gem[0]}`:''}. `:''}${slow&&mp.length>2?`The slowest step is <b>${nm(slow)}</b> (${hlS(slow,1)}), so it sets the pace of the whole chain.`:''}</p>
+ <div class="stats"><div><b>${hlS(r)}</b><span>Half-life of ${nm(r)}</span></div><div><b>${nodes.length}</b><span>Nuclides incl. side branches</span></div><div><b>${ends.map(nm).join(', ')||'—'}${fis?(ends.length?' + fission':'Fission'):''}</b><span>End product${ends.length+fis>1?'s':''}</span></div>${slow2?`<div><b>${nm(slow2)}</b><span>Slowest later step (${hlS(slow2,1)})</span></div>`:''}</div>`}
+ ${parents.length?`<p style="margin:6px 0">${r.hl===Infinity?'':'Fed by: '}${parents.map(p=>`<button class="link" data-z="${p.Z}" data-n="${p.N}">${nm(p)}</button>`).join(' ')}</p>`:''}
+ ${mp.length>1?`<details class="key"><summary>How to read this chart</summary><p>Each square is one nuclide: protons (Z) go up, neutrons (N) go right. Every decay moves it to a neighbouring square in a fixed direction:</p>
+ <div class="keyg">${['A','B-','EC','SF'].map(m=>`<div><span class="pill" style="background:${MC[m]};color:${inkOn(MC[m])}">${GL[m]} ${ML[m]}</span><span>${MX[m]}</span></div>`).join('')}</div>
+ <p>The half-life is the time for half of any sample to decay. Thick arrows with numbered squares are the main path; dashed arrows are side branches taken by a smaller share of atoms.</p></details>
+ <div class="ctrl">${branches?`<div class="seg" role="group" aria-label="View"><button data-v="main" aria-pressed="${view=='main'}">Main path</button><button data-v="all" aria-pressed="${view=='all'}">All branches</button></div>`:''}
+ <div class="stepper"><button class="btn" id="prev" aria-label="Previous step">◀</button><button class="btn pri" id="play">Play</button><button class="btn" id="next" aria-label="Next step">▶</button><span id="sc"></span></div></div>
+ <div id="sx" aria-live="polite"></div>
+ <div id="svw" class="scroll"><svg id="sv"></svg></div>
+ <h3>Step by step</h3>
+ <p class="hint">Bars compare half-lives on a log scale: longer bar, slower step.</p>
+ <ol class="tl">${mp.map((n,i)=>{const nx=mp[i+1],m=nx?n.modes.find(x=>x[0]!='SF'&&dau(n,x[0])===nx):null;
+  const side=n.modes.filter(x=>x[1]>=1e-5&&x!==m).map(([mm,f])=>mm=='SF'?`<li>${pct(f)} split by fission</li>`:`<li>${pct(f)} take a side branch: ${GL[mm]} ${ML[mm]} → ${branchText(dau(n,mm),ms)}</li>`).join('');
+  return `<li data-i="${i}"><span class="num">${i+1}</span><div><div class="nrow"><i class="sw" style="background:${colc(n)}"></i><b>${nm(n)}</b><span>${NAME[n.Z]}</span></div>
+  ${isFinite(n.hl)?`<div class="hl"><span class="track"><i style="width:${bw(n.hl)}%"></i></span><span>${hlS(n)}${n.model?' (model)':''}</span></div><p>This step ${rel(n.hl)}.</p><p class="emit">Releases: ${relShort(n)||'—'}</p>`:`<p><b>Stable.</b> The chain ends here.</p>`}
+  ${m?`<p class="tr"><span class="pill" style="background:${MC[m[0]]};color:${inkOn(MC[m[0]])}">${GL[m[0]]} ${ML[m[0]]}${m[1]<0.995?' '+pct(m[1]):''}</span> becomes ${nm(nx)}</p>`:''}${side?`<ul class="side">${side}</ul>`:''}</div></li>`}).join('')}</ol>
+ <details class="key"><summary>All ${nodes.length} nuclides in the chain</summary><div id="steps">${nodes.map(n=>{const out=n.modes.filter(x=>x[1]>=1e-5).map(([m,f])=>{const d=m=='SF'?null:dau(n,m);return `${ML[m]} ${pct(f)} → ${d?nm(d):'fission fragments'}`}).join(' · ');return `<div class="step"><i class="sw" style="background:${colc(n)}"></i><div><b>${nm(n)}</b> <span style="color:var(--mute)">${hlS(n)}${n.model?' (model)':''}</span><p>${out||'Stable: end of chain'}</p></div></div>`}).join('')}</div></details>`:''}
+ ${NOTES[r.Z+'-'+r.A]?`<p class="note">${NOTES[r.Z+'-'+r.A]}</p>`:''}`;
+ $('onchart').onclick=()=>{tab('chart');requestAnimationFrame(()=>pick(r,true))};
+ el.querySelectorAll('.link').forEach(l=>l.onclick=()=>{const p=get(+l.dataset.z,+l.dataset.n);chooseEl(p.Z,p)});
+ if(mp.length>1){el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{view=b.dataset.v;el.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSvg()});
+  $('prev').onclick=()=>{stopPlay();setStep(stepI-1)};$('next').onclick=()=>{stopPlay();setStep(stepI+1)};
+  $('play').onclick=()=>{if(timer){stopPlay();return}if(stepI>=mp.length-1)setStep(0);$('play').textContent='Pause';timer=setInterval(()=>{if(stepI>=CH.mp.length-1){stopPlay();return}setStep(stepI+1)},1800)};
+  el.querySelectorAll('.tl>li').forEach(li=>li.onclick=e=>{if(e.target.closest('.link'))return;stopPlay();setStep(+li.dataset.i)});
+  setStep(0)}}
+function setStep(i){const mp=CH.mp;stepI=Math.max(0,Math.min(mp.length-1,i));const a=mp[stepI],b=mp[stepI+1];
+ $('sc').textContent=stepI<mp.length-1?`Step ${stepI+1} of ${mp.length-1}`:'End';
+ let t;if(b){const m=a.modes.find(x=>x[0]!='SF'&&dau(a,x[0])===b);t=`<b>${nm(a)} → ${nm(b)}</b> by <span class="pill" style="background:${MC[m[0]]};color:${inkOn(MC[m[0]])}">${GL[m[0]]} ${ML[m[0]]}</span>${m[1]<0.995?` (${pct(m[1])} of atoms)`:''}<br>${MX[m[0]]} Z ${a.Z} → ${b.Z}, N ${a.N} → ${b.N}.<br>Half-life ${hlS(a)}, so this step ${rel(a.hl)}.<br>Releases: ${relShort(a)||'—'}.`}
+ else t=a.hl===Infinity?`<b>${nm(a)}</b> is stable, so the chain stops here.`:`<b>${nm(a)}</b> ends the main path by spontaneous fission, splitting into lighter nuclei.`;
+ $('sx').innerHTML=t;document.querySelectorAll('.tl>li').forEach(li=>li.classList.toggle('on',+li.dataset.i==stepI));drawSvg()}
+function drawSvg(){const sv=$('sv');if(!sv||!CH)return;const {mp,ms}=CH,all=view=='all',nodes=all?CH.nodes:mp;
+ const edges=all?CH.edges:mp.slice(0,-1).map((n,i)=>({a:n,b:mp[i+1]}));const W=$('svw').clientWidth-12;
+ const Ns=nodes.map(n=>n.N),Zs=nodes.map(n=>n.Z),n0=Math.min(...Ns),n1=Math.max(...Ns),z0=Math.min(...Zs),z1=Math.max(...Zs),nN=n1-n0+1,nZ=z1-z0+1;
+ const c=Math.max(54,Math.min(80,(W-40)/nN)),L=40,Tp=10,w=L+nN*c+10,h=Tp+nZ*c+26;sv.setAttribute('width',w);sv.setAttribute('height',h);sv.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const ins=Math.round(c*0.15),hs=c/2-ins,X=n=>L+(n.N-n0)*c,Y=n=>Tp+(z1-n.Z)*c,cur=mp[stepI],nxt=mp[stepI+1],mi=new Map(mp.map((n,i)=>[K(n.Z,n.N),i]));
+ let s='<defs>'+Object.keys(MC).map(m=>`<marker id="ar${m.replace(/\W/g,'_')}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${arrowC(MC[m])}"/></marker>`).join('')+'</defs>';
+ s+=`<g stroke="${T.line}">`;for(let i=0;i<=nN;i++)s+=`<line x1="${L+i*c}" y1="${Tp}" x2="${L+i*c}" y2="${Tp+nZ*c}"/>`;for(let j=0;j<=nZ;j++)s+=`<line x1="${L}" y1="${Tp+j*c}" x2="${L+nN*c}" y2="${Tp+j*c}"/>`;s+='</g>';
+ s+=`<g font-size="12" fill="${T.mute}">`;for(let Z=z0;Z<=z1;Z++)s+=`<text x="${L-6}" y="${Tp+(z1-Z+0.5)*c}" text-anchor="end" dominant-baseline="middle">${Z==0?'n':SYM[Z]}</text>`;
+ const st=c>=60?1:2;for(let N=n0;N<=n1;N+=st)s+=`<text x="${L+(N-n0+0.5)*c}" y="${Tp+nZ*c+16}" text-anchor="middle" font-size="11">${N}</text>`;s+='</g>';
+ if(cur)s+=`<rect x="${X(cur)+ins-4}" y="${Y(cur)+ins-4}" width="${c-2*ins+8}" height="${c-2*ins+8}" rx="9" fill="none" stroke="${T.acc}" stroke-width="3.5"/>`;
+ for(const n of nodes){const k=colc(n),on=ms.has(K(n.Z,n.N)),i=mi.get(K(n.Z,n.N));
+  s+=`<g opacity="${on?(n.model?0.75:1):0.55}"><rect x="${X(n)+ins}" y="${Y(n)+ins}" width="${c-2*ins}" height="${c-2*ins}" rx="6" fill="${k}"/><text x="${X(n)+c/2}" y="${Y(n)+c*0.45}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.min(c*0.19,14)}" font-weight="600" fill="${n.ct}">${n.Z==0?'n':SYM[n.Z]+'-'+n.A}</text><text x="${X(n)+c/2}" y="${Y(n)+c*0.66}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.min(c*0.14,11)}" fill="${n.ct}">${hl1(n)}</text></g>`;
+  if(i!=null)s+=`<circle cx="${X(n)+ins}" cy="${Y(n)+ins}" r="8" fill="${T.bg}" stroke="${T.ink}"/><text x="${X(n)+ins}" y="${Y(n)+ins+0.5}" text-anchor="middle" dominant-baseline="middle" font-size="9.5" font-weight="700" fill="${T.ink}">${i+1}</text>`}
+ for(const e of edges){const m=e.m||e.a.modes.find(x=>dau(e.a,x[0])===e.b)?.[0],f=e.f??1,main=ms.has(K(e.a.Z,e.a.N))&&ms.has(K(e.b.Z,e.b.N))&&mi.get(K(e.b.Z,e.b.N))==mi.get(K(e.a.Z,e.a.N))+1,hot=e.a===cur&&e.b===nxt;
+  const ax=X(e.a)+c/2,ay=Y(e.a)+c/2,bx=X(e.b)+c/2,by=Y(e.b)+c/2,dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,o=hs/Math.max(Math.abs(ux),Math.abs(uy))+1,cc=arrowC(MC[m]);
+  s+=`<line x1="${ax+ux*o}" y1="${ay+uy*o}" x2="${bx-ux*o}" y2="${by-uy*o}" stroke="${cc}" stroke-width="${hot?5:main?3:1.6}" ${main?'':'stroke-dasharray="5 4"'} marker-end="url(#ar${m.replace(/\W/g,'_')})"/>`;
+  if(f<0.995){const mx=(ax+bx)/2,my=(ay+by)/2,tx=pct(f);s+=`<rect x="${mx-tx.length*3.3-3}" y="${my-8}" width="${tx.length*6.6+6}" height="16" rx="4" fill="${T.bg}" stroke="${cc}"/><text x="${mx}" y="${my+0.5}" text-anchor="middle" dominant-baseline="middle" font-size="10.5" fill="${T.ink}">${tx}</text>`}}
+ sv.innerHTML=s;const wr=$('svw');if(cur&&wr.scrollWidth>wr.clientWidth)wr.scrollLeft=X(cur)+c/2-wr.clientWidth/2}
+
+/* ---------- stats ---------- */
+let statsOK=false;
+function renderStats(){if(statsOK)return;statsOK=true;
+ const ev=ALL.filter(n=>!n.model),st=ALL.filter(n=>n.hl===Infinity),rad=ev.filter(n=>isFinite(n.hl)),md=ALL.filter(n=>n.model),nat=ALL.filter(n=>n.ab!=null);
+ const pm=n=>n.hl===Infinity?'S':n.modes[0][0],cnt=arr=>arr.reduce((o,n)=>(o[pm(n)]=(o[pm(n)]||0)+1,o),{}),ca=cnt(ALL),ce=cnt(ev);
+ const order=['S','B-','EC','A','SF','P','N','2B-','2EC','B-N'],colm=m=>m=='S'?T.stable:MC[m],mx=Math.max(...order.map(m=>ca[m]||0));
+ const lbl={S:'Stable','B-':'β⁻ decay','EC':'EC / β⁺','A':'α decay','SF':'Spontaneous fission','P':'Proton emission','N':'Neutron emission','2B-':'Double β⁻','2EC':'Double EC','B-N':'β⁻ + neutron'};
+ const rows=order.filter(m=>ca[m]).map(m=>`<div class="br"><span>${lbl[m]}</span><span class="bt"><i style="width:${(ca[m]/mx*100).toFixed(1)}%;background:${colm(m)}"></i></span><b>${ca[m]}</b><span class="mu">${ce[m]||0} evaluated</span></div>`).join('');
+ const hb=HB.map(()=>0);rad.forEach(n=>hb[HB.findIndex(b=>n.hl<b[0])]++);const hm=Math.max(...hb);
+ const hrows=HB.map((b,i)=>`<div class="br"><span>${b[1]}</span><span class="bt"><i style="width:${(hb[i]/hm*100).toFixed(1)}%;background:${HC[i]}"></i></span><b>${hb[i]}</b><span></span></div>`).join('');
+ const per=Array.from({length:119},(_,z)=>({z,all:G[z].filter(Boolean).length,st:G[z].filter(n=>n&&n.hl===Infinity).length})).slice(1),pmx=Math.max(...per.map(p=>p.all));
+ const cols=per.map(p=>`<div class="col" title="${SYM[p.z]}: ${p.all} plotted, ${p.st} stable"><i style="height:${(p.all/pmx*100).toFixed(1)}%"></i><b style="height:${(p.st/pmx*100).toFixed(1)}%"></b></div>`).join('');
+ const by=(arr,f)=>arr.slice().sort((a,b)=>f(b)-f(a))[0];
+ const longR=by(rad,n=>n.hl),shortR=by(rad,n=>-n.hl),mostSt=by(per,p=>p.st),mostAll=by(per,p=>p.all),heavySt=by(st,n=>n.A);
+ const noSt=per.filter(p=>!p.st&&p.z<83).map(p=>NAME[p.z]),bx=Object.entries(BEX).map(([k,v])=>{const [z,a]=k.split('-').map(Number);return {z,a,ba:v/a}}).sort((x,y)=>y.ba-x.ba);
+ const MAG=[2,8,20,28,50,82,126],dm=ALL.filter(n=>MAG.includes(n.Z)&&MAG.includes(n.N)),gam=Object.values(RAD).filter(r=>r.g.length).length;
+ const chip=n=>`<button class="link" data-z="${n.Z}" data-n="${n.N}">${nm(n)}</button>`;
+ const rec=[['Longest-lived radionuclide',`${chip(longR)}: ${hlS(longR)} (double beta decay)`],['Shortest-lived evaluated nuclide',`${chip(shortR)}: ${hlS(shortR)}`],['Most tightly bound nucleus',`${chip(G[bx[0].z][bx[0].a-bx[0].z])}: ${bx[0].ba.toFixed(3)} MeV per nucleon, just ahead of ${bx.slice(1,3).map(x=>chip(G[x.z][x.a-x.z])).join(' and ')}`],['Most stable isotopes',`${NAME[mostSt.z]} with ${mostSt.st}`],['Most isotopes plotted',`${NAME[mostAll.z]} with ${mostAll.all}`],['Heaviest stable nuclide',chip(heavySt)],['Elements below lead with no stable isotope',noSt.join(' and ')],['Doubly magic nuclei plotted',dm.map(chip).join(' ')]];
+ $('statsc').innerHTML=`<div class="stats big4"><div><b>${ALL.length.toLocaleString()}</b><span>Nuclides plotted</span></div><div><b>${st.length}</b><span>Stable</span></div><div><b>${rad.length}</b><span>Radionuclides with evaluated data</span></div><div><b>${md.length.toLocaleString()}</b><span>Model estimates</span></div><div><b>${nat.length}</b><span>Found in nature (primordial)</span></div><div><b>${gam}</b><span>With gamma-ray lines listed</span></div></div>
+ <p class="hint">About 3,340 nuclides have been observed so far, and 251 are usually counted as stable. The extra squares at the edges of this chart are estimates, and isomers are not included.</p>
+ <h3>How the nuclides decay</h3><p class="hint">Main decay mode of every plotted nuclide. Bars show all nuclides; the grey figure counts only those with evaluated data.</p><div class="bars">${rows}</div>
+ <h3>Half-lives of evaluated radionuclides</h3><div class="bars">${hrows}</div>
+ <h3>Isotopes per element</h3><p class="hint">Light bars are all plotted isotopes; dark bars the stable ones. Element 1 is on the left, 118 on the right.</p><div class="cols">${cols}</div><div class="axis">${[[1,'H'],[20,'Ca'],[50,'Sn'],[82,'Pb'],[118,'Og']].map(([z,l])=>`<span style="left:${((z-0.5)/118*100).toFixed(1)}%">${l}</span>`).join('')}</div>
+ <h3>Records</h3><div class="recs">${rec.map(r=>`<div><span>${r[0]}</span><div>${r[1]}</div></div>`).join('')}</div>`;
+ $('statsc').querySelectorAll('.link').forEach(l=>l.onclick=()=>{tab('chart');const n=G[+l.dataset.z][+l.dataset.n];requestAnimationFrame(()=>pick(n,true))})}
+document.querySelectorAll('#helpnav button').forEach(b=>b.onclick=()=>$(b.dataset.t).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+
+/* ---------- help pictures ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const HK={z:['Z: proton number','The vertical axis. Each row is one element, and moving up one row adds a proton. Here the rows run from mercury (Z = 80) up to polonium (Z = 84).'],
+ n:['N: neutron number','The horizontal axis. Moving one column right adds a neutron to the same element, so the mass number goes up by one.'],
+ magic:['Magic numbers','The dashed lines frame Z = 82 and N = 126, two magic numbers. The nuclear shells are full there, so these nuclei are bound extra tightly. Where the two lines cross sits Pb-208, the heaviest doubly magic stable nucleus.'],
+ aarrow:['Alpha decay arrow','Po-210 emits an alpha particle (2 protons + 2 neutrons) and lands two rows down and two columns left, on stable Pb-206. Alpha decay always moves this way (↙).'],
+ barrow:['Beta-minus decay arrow','In Tl-208 a neutron turns into a proton: one row up and one column left (↖), giving Pb-208. Electron capture and β⁺ move the opposite way (↘).'],
+ iso:['Isotopes: one row','Every square in a row has the same Z, so they are all the same element. These are isotopes of lead.'],
+ isot:['Isotones: one column','Every square in a column has the same number of neutrons (here N = 126), but each is a different element.'],
+ 'c-head':['Header','Element symbol and mass number (A = Z + N). "U 235" has 92 protons and 143 neutrons.'],
+ 'c-hl':['Half-life','The time for half of a sample to decay. For U-235 it is about 704 million years.'],
+ 'c-dec':['Decay line','The decay mode, followed by the particle energy. "α 4.398" means alpha decay giving alpha particles of 4.398 MeV. Beta lines give the maximum electron energy in MeV, and a percentage in brackets is the branching ratio.'],
+ 'c-g':['Gamma line','The strongest gamma-ray energies in keV, strongest first. The 186 keV line is how detectors pick out U-235.'],
+ 'c-ab':['Natural abundance','The share of natural uranium that is U-235: about 0.72%. Reactor fuel is enriched to a few percent.'],
+ 'c-col':['Card colour','The background colour is the main decay mode in the current colour scheme: yellow α, blue β⁻, red EC/β⁺, black stable.'],
+ 'c-model':['Question mark and ≈','A "?" after a decay mode and "≈" before the half-life mean the values come from a model, not a measurement. These squares are drawn faded on the chart.'],
+ 'c-stable':['Stable card','A black card means no decay has ever been observed. The line under "Stable" is the natural abundance: 52.4% of all lead is Pb-208.'],
+ 'ch-badge':['Step number','The numbers mark the main path in order: 1 is where the chain starts.'],
+ 'ch-main':['Main-path arrow','A thick arrow is the route most atoms take. 64% of Bi-212 atoms β⁻ decay to Po-212.'],
+ 'ch-branch':['Side-branch arrow','A dashed arrow is a route taken by a smaller share. 36% of Bi-212 atoms alpha decay to Tl-208 instead.'],
+ 'ch-pct':['Branching percentage','The share of atoms that take that arrow. All the branches leaving a square add up to 100%.'],
+ 'ch-ring':['Current step','The outlined square is the step described in the explanation box when you use Play or ◀ ▶.'],
+ 'ch-end':['End of the chain','Both routes meet at stable Pb-208, where the chain stops.']};
+function nucNote(n){const mg=[2,8,20,28,50,82,126];return [`${nm(n)} (${NAME[n.Z]})`,`${n.Z} protons and ${n.N} neutrons. ${n.hl===Infinity?'Stable'+(n.ab!=null?`, making up ${n.ab}% of natural ${NAME[n.Z].toLowerCase()}`:''):`Half-life ${hlS(n)}; decays mainly by ${ML[n.modes[0][0]]}${dau(n,n.modes[0][0])?' to '+nm(dau(n,n.modes[0][0])):''}`}.${mg.includes(n.Z)&&mg.includes(n.N)?' Doubly magic.':''} The square's colour shows its main decay mode.`]}
+function hotRect(x,y,w,h,k){return `<rect class="hot hit" data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`}
+function arrowSvg(x1,y1,x2,y2,c,k,dash,wd){const id='fa'+k.replace(/\W/g,'');return `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${wd||3}" ${dash?'stroke-dasharray="6 4"':''} marker-end="url(#${id})" pointer-events="none"/><line class="hot" data-k="${k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="18"/>`}
+function buildFigs(){
+ // figure 1: piece of chart
+ {const c=58,L=40,Tp=10,n0=124,z1=84,cols=5,rows=5,X=N=>L+(N-n0)*c,Y=Z=>Tp+(z1-Z)*c;let s='';
+  for(let Z=z1;Z>z1-rows;Z--)for(let N=n0;N<n0+cols;N++){const n=G[Z][N];if(!n)continue;const k=colc(n);
+   s+=`<rect class="hot" data-k="n:${Z}-${N}" x="${X(N)+3}" y="${Y(Z)+3}" width="${c-6}" height="${c-6}" rx="5" fill="${k}" opacity="${n.model?0.6:1}"/><text x="${X(N)+c/2}" y="${Y(Z)+c*0.42}" text-anchor="middle" font-size="12" font-weight="600" fill="${n.ct}" pointer-events="none">${SYM[Z]}-${n.A}</text><text x="${X(N)+c/2}" y="${Y(Z)+c*0.7}" text-anchor="middle" font-size="9.5" fill="${n.ct}" pointer-events="none">${hl1(n)}</text>`}
+  const yr=Y(82),xc=X(126);
+  s+=`<g stroke="${T.ink}" stroke-dasharray="5 4" stroke-width="1.5" pointer-events="none"><line x1="${L}" y1="${yr}" x2="${X(n0+cols)}" y2="${yr}"/><line x1="${L}" y1="${yr+c}" x2="${X(n0+cols)}" y2="${yr+c}"/><line x1="${xc}" y1="${Tp}" x2="${xc}" y2="${Y(z1-rows+1)+c}"/><line x1="${xc+c}" y1="${Tp}" x2="${xc+c}" y2="${Y(z1-rows+1)+c}"/></g>`;
+  s+=arrowSvg(X(126)+c*0.3,Y(84)+c*0.75,X(124)+c*0.72,Y(82)+c*0.28,arrowC(MC.A),'aarrow');
+  s+=arrowSvg(X(127)+c*0.25,Y(81)+c*0.25,X(126)+c*0.78,Y(82)+c*0.78,arrowC(MC['B-']),'barrow');
+  const R=X(n0+cols)+6,B=Y(z1-rows+1)+c;
+  s+=`<text x="${R+4}" y="${yr+c/2+4}" font-size="12" fill="${T.ink}" pointer-events="none">isotopes</text><line x1="${R}" y1="${yr+4}" x2="${R}" y2="${yr+c-4}" stroke="${T.ink}" stroke-width="2" pointer-events="none"/>`+hotRect(R-4,yr,70,c,'iso');
+  s+=`<text x="${xc+c/2}" y="${B+30}" text-anchor="middle" font-size="12" fill="${T.ink}" pointer-events="none">isotones</text><line x1="${xc+4}" y1="${B+12}" x2="${xc+c-4}" y2="${B+12}" stroke="${T.ink}" stroke-width="2" pointer-events="none"/>`+hotRect(xc,B+6,c,32,'isot');
+  s+=`<text x="12" y="${Tp+rows*c/2}" font-size="12" fill="${T.ink}" transform="rotate(-90 12 ${Tp+rows*c/2})" text-anchor="middle" pointer-events="none">Z (protons) →</text>`+hotRect(0,Tp,26,rows*c,'z');
+  s+=`<text x="${L+c*1.2}" y="${B+30}" text-anchor="middle" font-size="12" fill="${T.ink}" pointer-events="none">N (neutrons) →</text>`+hotRect(L,B+12,c*2.4,28,'n');
+  s+=`<text x="${R+4}" y="${yr-8}" font-size="12" fill="${T.mute}" pointer-events="none">magic Z</text><text x="${xc+c+4}" y="${Tp+12}" font-size="11" fill="${T.mute}" pointer-events="none"></text>`+hotRect(R-4,yr-24,70,22,'magic');
+  const W=R+74,H=B+44;$('fg1').setAttribute('viewBox',`0 0 ${W} ${H}`);$('fg1').innerHTML=s}
+ // figure 2: card anatomy
+ {const card=(n,big)=>{const L=cardLines(n),c=colc(n),key=t=>t=='Stable'?'c-stable':/^\d/.test(t)&&t.endsWith('%')?(n.hl===Infinity?'c-stable':'c-ab'):t.startsWith('γ')||t=='no γ'?'c-g':t.includes('?')||t.startsWith('≈')?'c-model':/^[αβεs]/.test(t)?'c-dec':'c-hl';
+   return `<div class="kcard hot${big?' big':''}" data-k="${n.model?'c-model':n.hl===Infinity?'c-stable':'c-col'}" style="background:${c};color:${n.ct};opacity:${n.model?0.7:1}"><span class="hot kh" data-k="c-head">${SYM[n.Z]} ${n.A}</span>${L.map((t,i)=>`<span class="hot${i==0?' k1':''}" data-k="${i==0&&isFinite(n.hl)?(n.model?'c-model':'c-hl'):key(t)}">${esc(t)}</span>`).join('')}</div>`};
+  $('fg2').innerHTML=card(G[92][143],1)+`<div class="kside">${card(G[82][126])}${card(G[91][144])}</div>`}
+ // figure 3: decay chain anatomy
+ {const c=64,L=34,Tp=10,n0=126,z1=84,X=N=>L+(N-n0)*c,Y=Z=>Tp+(z1-Z)*c,ins=9;let s='';
+  for(let Z=z1;Z>=81;Z--)for(let N=n0;N<n0+4;N++)s+=`<rect x="${X(N)}" y="${Y(Z)}" width="${c}" height="${c}" fill="none" stroke="${T.line}" pointer-events="none"/>`;
+  const nodes=[[83,129,1,'ch-cell'],[84,128,2,'ch-cell'],[82,126,3,'ch-end'],[81,127,0,'ch-cell']];
+  s+=`<rect class="hot" data-k="ch-ring" x="${X(129)+ins-5}" y="${Y(83)+ins-5}" width="${c-2*ins+10}" height="${c-2*ins+10}" rx="9" fill="none" stroke="${T.acc}" stroke-width="3.5"/>`;
+  for(const [Z,N,i,k] of nodes){const n=G[Z][N],cc=colc(n);s+=`<rect class="hot" data-k="${k=='ch-cell'?'n:'+Z+'-'+N:k}" x="${X(N)+ins}" y="${Y(Z)+ins}" width="${c-2*ins}" height="${c-2*ins}" rx="6" fill="${cc}"/><text x="${X(N)+c/2}" y="${Y(Z)+c*0.46}" text-anchor="middle" font-size="11" font-weight="600" fill="${n.ct}" pointer-events="none">${SYM[Z]}-${n.A}</text><text x="${X(N)+c/2}" y="${Y(Z)+c*0.68}" text-anchor="middle" font-size="9" fill="${n.ct}" pointer-events="none">${hl1(n)}</text>`;
+   if(i)s+=`<g class="hot" data-k="ch-badge"><circle cx="${X(N)+ins}" cy="${Y(Z)+ins}" r="9" fill="${T.bg}" stroke="${T.ink}"/><text x="${X(N)+ins}" y="${Y(Z)+ins+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${T.ink}" pointer-events="none">${i}</text></g>`}
+  const ctr=(Z,N)=>[X(N)+c/2,Y(Z)+c/2],sh=(a,b,o)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);return [a[0]+dx/l*o,a[1]+dy/l*o,b[0]-dx/l*o,b[1]-dy/l*o]};
+  let p=sh(ctr(83,129),ctr(84,128),(c/2-ins)*1.42+2);s+=arrowSvg(...p,arrowC(MC['B-']),'ch-main',0,4);
+  p=sh(ctr(84,128),ctr(82,126),(c/2-ins)*1.42+2);s+=arrowSvg(...p,arrowC(MC.A),'ch-main',0,4);
+  p=sh(ctr(83,129),ctr(81,127),(c/2-ins)*1.42+2);s+=arrowSvg(...p,arrowC(MC.A),'ch-branch',1,2);
+  p=sh(ctr(81,127),ctr(82,126),(c/2-ins)*1.42+2);s+=arrowSvg(...p,arrowC(MC['B-']),'ch-branch',1,2);
+  const lab=(x,y,t,k)=>`<g class="hot" data-k="${k}"><rect x="${x-24}" y="${y-9}" width="48" height="18" rx="4" fill="${T.bg}" stroke="${T.mute}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" fill="${T.ink}" pointer-events="none">${t}</text></g>`;
+  const m1=ctr(83,129),m2=ctr(84,128),m3=ctr(81,127);s+=lab((m1[0]+m2[0])/2+42,(m1[1]+m2[1])/2-22,'64.1%','ch-pct')+lab((m1[0]+m3[0])/2+20,(m1[1]+m3[1])/2+8,'35.9%','ch-pct');
+  $('fg3').setAttribute('viewBox',`0 0 ${L+4*c+8} ${Tp+4*c+10}`);$('fg3').innerHTML=s}
+ }
+$('figs').onclick=e=>{const h=e.target.closest('[data-k]');if(!h||!$('figs').contains(h))return;e.stopPropagation();const k=h.dataset.k;let t;
+ if(k.startsWith('n:')){const [z,nn]=k.slice(2).split('-').map(Number);t=nucNote(G[z][nn])}else t=HK[k];if(!t)return;
+ document.querySelectorAll('#figs .on').forEach(x=>x.classList.remove('on'));document.querySelectorAll(`#figs [data-k="${k}"]`).forEach(x=>x.classList.add('on'));
+ $('fgx').innerHTML=`<b>${t[0]}</b><br>${t[1]}`};
+/* ---------- simple (elements only) view ---------- */
+const CATZ={alkali:[3,11,19,37,55,87],alkaline:[4,12,20,38,56,88],noble:[2,10,18,36,54,86,118],halogen:[9,17,35,53,85,117],nonmetal:[1,6,7,8,15,16,34],metalloid:[5,14,32,33,51,52],post:[13,31,49,50,81,82,83,84,113,114,115,116]};
+function catOf(z){if(z>=57&&z<=71)return 'lanthanide';if(z>=89&&z<=103)return 'actinide';for(const k in CATZ)if(CATZ[k].includes(z))return k;return 'transition'}
+function stabOf(z){if(STZ.has(z))return 'stable';return G[z].some(n=>n&&n.ab!=null)?'primordial':'synthetic'}
+const CATL=Object.fromEntries(DS.cats.map(c=>[c[0],c])),STBL=Object.fromEntries(DS.stab.map(c=>[c[0],c]));
+let simEl=26;
+function elColor(z){return S.scm=='stab'?STBL[stabOf(z)][2]:CATL[catOf(z)][2]}
+function renderSimple(){
+ $('scm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==S.scm));
+ $('spt').innerHTML=Array.from({length:118},(_,i)=>{const Z=i+1,[r,c]=pos(Z),col=elColor(Z),st=G[Z].filter(n=>n&&n.hl===Infinity).length;
+  return `<button data-z="${Z}" style="grid-row:${r};grid-column:${c};background:${col};color:${inkOn(col)}" aria-pressed="${Z==simEl}" title="${NAME[Z]}"><small>${Z}</small><b>${SYM[Z]}</b><span>${NAME[Z]}</span></button>`}).join('')+'<div class="gap" style="grid-row:8"></div>';
+ const list=S.scm=='stab'?DS.stab:DS.cats;$('slg').innerHTML=list.map(c=>`<span><i class="sw" style="background:${c[2]}"></i>${c[1]}</span>`).join('');
+ simInfo(simEl)}
+function simInfo(z){simEl=z;document.querySelectorAll('#spt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==z));
+ const iso=G[z].filter(Boolean),st=iso.filter(n=>n.hl===Infinity),ev=iso.filter(n=>!n.model),nat=iso.filter(n=>n.ab!=null).sort((a,b)=>b.ab-a.ab);
+ const longest=iso.filter(n=>isFinite(n.hl)&&!n.model).sort((a,b)=>b.hl-a.hl)[0];
+ const avg=nat.length?nat.reduce((s,n)=>s+n.A*n.ab,0)/nat.reduce((s,n)=>s+n.ab,0):null;
+ const rows=[['Atomic number',z],['Group',CATL[catOf(z)][1]],['Stable isotopes',st.length?st.length+' ('+st.map(n=>n.A).join(', ')+')':'none'],['Isotopes with measured data',ev.length],['Isotopes in this chart',iso.length+' (incl. estimates)'],[nat.length?'Most common isotope':'Longest-lived isotope',nat.length?nm(nat[0])+' ('+nat[0].ab+'%)':longest?nm(longest)+' ('+hlS(longest)+')':'—'],['Average mass number',avg?avg.toFixed(2)+' (weighted by natural abundance)':'— (not found in nature)']];
+ $('sinfo').innerHTML=`<div class="shead"><div class="stile" style="background:${elColor(z)};color:${inkOn(elColor(z))}"><small>${z}</small>${SYM[z]}</div><div><h2>${NAME[z]}</h2><div class="mu">${STBL[stabOf(z)][1]}</div></div></div>
+ <table class="srows">${rows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table>
+ ${nat.length?`<h3>Natural mix</h3><div class="bars">${nat.map(n=>`<div class="br"><span>${nm(n)}</span><span class="bt"><i style="width:${Math.max(1,n.ab)}%;background:${elColor(z)}"></i></span><b>${n.ab}%</b><span class="mu">${n.hl===Infinity?'stable':hlS(n,1)}</span></div>`).join('')}</div>`:''}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" id="sgo">Open in full chart</button><button class="btn" id="sch">Decay chain</button></div>`;
+ const best=nat[0]||longest||iso[0];
+ $('sgo').onclick=()=>{tab('chart');requestAnimationFrame(()=>pick(best,true))};$('sch').onclick=()=>{tab('chains');chooseEl(z,best)}}
+$('spt').onclick=e=>{const b=e.target.closest('button');if(b)simInfo(+b.dataset.z)};
+$('scm').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.scm=b.dataset.v;save();renderSimple()};
+/* ---------- shared helpers for tools ---------- */
+const NA=6.02214076e23,LN2=Math.LN2;
+function sci(v,p=3){if(!isFinite(v))return '—';if(v===0)return '0';const a=Math.abs(v);if(a>=1e-3&&a<1e5)return String(+v.toPrecision(p));const e=Math.floor(Math.log10(a));return (v/10**e).toFixed(p-1)+'×10'+sup(e)}
+const lam=n=>isFinite(n.hl)?LN2/n.hl:0;
+function actStr(bq){const ci=bq/3.7e10;return `${sci(bq)} Bq · ${ci>=1?sci(ci)+' Ci':ci>=1e-3?sci(ci*1e3)+' mCi':ci>=1e-6?sci(ci*1e6)+' µCi':sci(ci*1e9)+' nCi'}`}
+function massStr(g){return g>=1?sci(g)+' g':g>=1e-3?sci(g*1e3)+' mg':g>=1e-6?sci(g*1e6)+' µg':g>=1e-9?sci(g*1e9)+' ng':sci(g)+' g'}
+
+/* ---------- favourites & recent ---------- */
+let FAV=[],REC=[];try{const o=JSON.parse(localStorage.getItem('nuc-favs')||'{}');FAV=o.f||[];REC=o.r||[]}catch(e){}
+const saveFav=()=>{try{localStorage.setItem('nuc-favs',JSON.stringify({f:FAV,r:REC}))}catch(e){}};
+const keyOf=n=>n.Z+'-'+n.N,fromKey=k=>{const [z,nn]=k.split('-').map(Number);return G[z]?.[nn]};
+function addRecent(n){const k=keyOf(n);REC=[k,...REC.filter(x=>x!=k)].slice(0,12);saveFav()}
+function toggleFav(n){const k=keyOf(n);FAV=FAV.includes(k)?FAV.filter(x=>x!=k):[k,...FAV].slice(0,40);saveFav()}
+
+/* ---------- chart filter ---------- */
+const FLTS=[['all','Show: everything'],['meas','Measured data only'],['stable','Stable only'],['nat','Found in nature'],['long','Half-life over 1 year'],['alpha','Alpha emitters'],['beta','Beta emitters'],['gamma','Gamma lines known']];
+function passes(n){switch(S.flt){case 'meas':return !n.model;case 'stable':return n.hl===Infinity;case 'nat':return n.ab!=null;case 'long':return n.hl>YR;case 'alpha':return n.modes.some(m=>m[0]=='A'&&m[1]>=1e-4);case 'beta':return n.modes.some(m=>m[0]=='B-'&&m[1]>=1e-4);case 'gamma':return !!RAD[n.Z+'-'+n.A]?.g.length}return true}
+
+/* ---------- decay calculator (chain build-up along the main path) ---------- */
+function phiFns(x){if(x<1e-4)return [1-x/2+x*x/6,0.5-x/6+x*x/24];const e=Math.exp(-x);return [(1-e)/x,(x-1+e)/(x*x)]}
+function chainCalc(root,N0,tEnd,K=260){const mp=mainPath(root),L=mp.map(lam),B=mp.map((n,i)=>{if(i==0)return 1;const m=mp[i-1].modes.find(x=>x[0]!='SF'&&dau(mp[i-1],x[0])===n);return m?m[1]:1});
+ const t0=Math.max(tEnd*1e-10,1e-9),T=[0];for(let k=0;k<=K;k++)T.push(t0*Math.pow(tEnd/t0,k/K));
+ let N=mp.map((_,i)=>i?0:N0);const out=[N.slice()];
+ for(let k=1;k<T.length;k++){const h=T[k]-T[k-1],prev=N,nx=[];for(let i=0;i<mp.length;i++){const x=L[i]*h,[p1,p2]=phiFns(x),E=Math.exp(-x);
+   if(i==0)nx.push(prev[0]*E);else{const s0=B[i]*L[i-1]*prev[i-1],s1=B[i]*L[i-1]*nx[i-1];nx.push(prev[i]*E+h*(s0*p1+(s1-s0)*p2))}}
+  N=nx;out.push(N.slice())}
+ return {mp,L,T,out}}
+const TU={s:1,min:60,h:3600,d:86400,y:YR},AU={g:'g',mg:'mg',µg:'µg',atoms:'atoms',Bq:'Bq',kBq:'kBq',MBq:'MBq',GBq:'GBq',Ci:'Ci',mCi:'mCi',µCi:'µCi'};
+const CC=['#1f77b4','#d62728','#2ca02c','#ff7f0e','#9467bd','#8c564b','#e377c2','#17becf'];
+let calcN=null;
+function toAtoms(n,v,u){const l=lam(n);const m={g:1,mg:1e-3,µg:1e-6}[u];if(m)return v*m/n.A*NA;if(u=='atoms')return v;const bq={Bq:1,kBq:1e3,MBq:1e6,GBq:1e9,Ci:3.7e10,mCi:3.7e7,µCi:3.7e4}[u];return l?v*bq/l:NaN}
+function runCalc(){const n=parseQ($('knuc').value)||calcN;const box=$('cres');if(!n){box.innerHTML='<p class="note">Type a nuclide such as Co-60, Cs-137 or U-238.</p>';return}
+ calcN=n;$('knuc').value=nm(n);const v=+$('kval').value,u=$('kunit').value,t=+$('ktime').value*TU[$('ktunit').value];
+ if(!(v>0)||!(t>0)){box.innerHTML='<p class="note">Enter an amount and a time above zero.</p>';return}
+ if(!isFinite(n.hl)&&u!='g'&&u!='mg'&&u!='µg'&&u!='atoms'){box.innerHTML='<p class="note">A stable nuclide has no activity, so give the amount as a mass or a number of atoms.</p>';return}
+ const N0=toAtoms(n,v,u),R=chainCalc(n,N0,t),last=R.out[R.out.length-1],frac=last[0]/N0;
+ const rows=R.mp.map((m,i)=>({m,N:last[i],A:last[i]*R.L[i]})).filter(r=>r.N>N0*1e-15);
+ const tot=rows.reduce((s,r)=>s+r.A,0),hlN=t/n.hl;
+ box.innerHTML=`<p class="lead">After <b>${fmt(t)}</b>${isFinite(n.hl)?` (${sci(hlN)} half-lives)`:''}, <b>${sci(frac*100)}%</b> of the ${nm(n)} is left. Total activity of the chain: <b>${actStr(tot)}</b>.</p>
+ <div class="scroll"><table class="srows ctab"><thead><tr><th>Nuclide</th><th>Amount</th><th>Activity</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${nm(r.m)}</b><br><span class="mu">${hlS(r.m,1)}</span></td><td>${massStr(r.N*r.m.A/NA)}<br><span class="mu">${sci(r.N)} atoms</span></td><td>${r.A?actStr(r.A).replace(' · ','<br><span class="mu">')+'</span>':'—'}</td></tr>`).join('')}</tbody></table></div>
+ ${doseLine(rows)}
+ <h3>Activity over time</h3><p class="hint">Log scales. Each line is one member of the main decay path; flat stretches where lines meet show equilibrium.</p><div id="cchart"></div>
+ ${isFinite(n.hl)?`<p class="note">Rules of thumb for ${nm(n)}: 50% left after ${hlS(n)}, 10% after ${fmt(n.hl*3.32)}, 1% after ${fmt(n.hl*6.64)}, 0.1% after ${fmt(n.hl*9.97)}. Specific activity ${actStr(lam(n)*NA/n.A)} per gram.</p>`:''}
+ <p class="note">Follows the main decay path only (side branches are ignored) and uses the mass number as the atomic mass.${R.mp.some(m=>m.model)?' Some members are model estimates.':''}</p>`;
+ drawCalcChart(R)}
+function drawCalcChart(R){const el=$('cchart');if(!el)return;const W=Math.max(300,el.clientWidth),H=Math.round(Math.min(320,W*0.6)),pl=54,pb=34,pt=10,pr=10;
+ const A=R.out.map(N=>N.map((x,i)=>x*R.L[i])),idx=R.mp.map((_,i)=>i).filter(i=>R.L[i]>0).sort((a,b)=>Math.max(...A.map(r=>r[b]))-Math.max(...A.map(r=>r[a]))).slice(0,8);
+ const ymax=Math.max(...A.flat().filter(isFinite));if(!(ymax>0)){el.innerHTML='';return}
+ const y1=Math.ceil(Math.log10(ymax)),y0=y1-10,x0=Math.log10(R.T[1]),x1=Math.log10(R.T[R.T.length-1]);
+ const X=t=>pl+(Math.log10(t)-x0)/(x1-x0)*(W-pl-pr),Y=a=>pt+(1-(Math.max(Math.log10(Math.max(a,1e-300)),y0)-y0)/(y1-y0))*(H-pt-pb);
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Activity of each chain member over time">`;
+ for(let e=y0;e<=y1;e+=2)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="${T.line}"/><text x="${pl-6}" y="${Y(10**e)+4}" text-anchor="end" font-size="11" fill="${T.mute}">10${sup(e)}</text>`;
+ const ticks=[[1,'1 s'],[60,'1 min'],[3600,'1 h'],[86400,'1 d'],[YR,'1 y'],[1e3*YR,'1 ky'],[1e6*YR,'1 My'],[1e9*YR,'1 Gy']].filter(t=>t[0]>=R.T[1]&&t[0]<=R.T[R.T.length-1]);
+ ticks.forEach(t=>s+=`<line x1="${X(t[0])}" x2="${X(t[0])}" y1="${pt}" y2="${H-pb}" stroke="${T.line}"/><text x="${X(t[0])}" y="${H-pb+16}" text-anchor="middle" font-size="11" fill="${T.mute}">${t[1]}</text>`);
+ idx.forEach((i,j)=>{let seg=[];const flush=()=>{if(seg.length>1)s+=`<polyline points="${seg.join(' ')}" fill="none" stroke="${CC[j]}" stroke-width="2"/>`;seg=[]};R.T.slice(1).forEach((t,k)=>{const a=A[k+1][i];if(a>=10**y0)seg.push(`${X(t).toFixed(1)},${Y(a).toFixed(1)}`);else flush()});flush()});
+ s+=`<text x="${pl}" y="${H-4}" font-size="11" fill="${T.mute}">time →</text><text x="4" y="${pt+8}" font-size="11" fill="${T.mute}">Bq</text></svg>`;
+ el.innerHTML=s+`<div class="legend">${idx.map((i,j)=>`<span><i class="sw" style="background:${CC[j]}"></i>${nm(R.mp[i])}</span>`).join('')}</div>`}
+
+/* ---------- gamma line finder ---------- */
+const GLINES=[];for(const k in RAD){const [z,a]=k.split('-').map(Number);RAD[k].g.forEach(([e,i])=>{if(e!=511)GLINES.push({e,i,n:G[z][a-z]})})}
+GLINES.sort((a,b)=>a.e-b.e);
+function runGamma(){const e=+$('ge').value,tol=+$('gt').value,box=$('gres');if(!(e>0)){box.innerHTML='';return}
+ const hits=GLINES.filter(g=>Math.abs(g.e-e)<=tol).sort((a,b)=>Math.abs(a.e-e)-Math.abs(b.e-e)||b.i-a.i);
+ box.innerHTML=(Math.abs(e-511)<=tol?'<p class="note">511 keV is the annihilation line given off by every β⁺ (positron) emitter, such as F-18, Na-22 or Ga-68.</p>':'')+
+ (hits.length?`<table class="srows ctab"><thead><tr><th>Line</th><th>Nuclide</th><th>Half-life</th></tr></thead><tbody>${hits.map(g=>`<tr class="gl" data-z="${g.n.Z}" data-n="${g.n.N}"><td><b>${g.e} keV</b><br><span class="mu">${g.i}% of decays · Δ ${(g.e-e>=0?'+':'')+(g.e-e).toFixed(1)}</span></td><td><button class="link">${nm(g.n)}</button></td><td>${hlS(g.n,1)}</td></tr>`).join('')}</tbody></table>`:`<p>No listed line within ±${tol} keV. This app lists the main lines of ${new Set(GLINES.map(g=>g.n)).size} nuclides only; try a wider tolerance.</p>`)}
+
+/* ---------- side drawer ---------- */
+function renderDrawer(){const cur=location.hash.slice(1)||'chart';const it=[['chart','Chart'],['chains','Decay chains'],['tools','Tools'],['stats','Stats'],['help','Help'],['simple','Simple view']];
+ const chips=l=>l.map(fromKey).filter(Boolean).map(n=>`<button class="dchip" data-k="${keyOf(n)}">${nm(n)}</button>`).join('')||'<span class="mu">None yet</span>';
+ $('dlist').innerHTML=it.map(([k,l])=>`<button class="ditem" data-t="${k}" aria-current="${cur==k}">${l}</button>`).join('')+
+ `<h4>Saved</h4><div class="dchips">${chips(FAV)}</div><h4>Recent</h4><div class="dchips">${chips(REC)}</div><button class="ditem" data-t="settings">Settings</button>`}
+function openDrawer(){renderDrawer();$('drawer').hidden=false;requestAnimationFrame(()=>$('drawer').classList.add('open'));$('dlist').querySelector('button')?.focus()}
+function closeDrawer(){$('drawer').classList.remove('open');$('drawer').hidden=true}
+$('hamb').onclick=openDrawer;$('dclose').onclick=closeDrawer;$('drawer').onclick=e=>{if(e.target.id=='drawer')closeDrawer();const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t=='settings'){closeDrawer();$('setp').hidden=false;setUI();scrollTo(0,0)}else if(b.dataset.t){closeDrawer();tab(b.dataset.t)}else if(b.dataset.k){closeDrawer();tab('chart');const n=fromKey(b.dataset.k);requestAnimationFrame(()=>pick(n,true))}};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('drawer').hidden)closeDrawer()});
+function applyNav(){document.body.dataset.nav=S.nav;$('hamb').hidden=S.nav!='side'}
+
+/* ---------- wire tools ---------- */
+$('cform').onsubmit=e=>{e.preventDefault();runCalc()};$('cuse').onclick=()=>{if(sel){$('knuc').value=nm(sel);runCalc()}};
+['kunit','ktunit'].forEach(id=>$(id).onchange=runCalc);$('kdist').oninput=()=>{if(calcN)runCalc()};
+$('gform').onsubmit=e=>{e.preventDefault();runGamma()};$('gt').onchange=runGamma;$('ge').oninput=runGamma;
+$('gres').onclick=e=>{const r=e.target.closest('.gl');if(r){tab('chart');const n=G[+r.dataset.z][+r.dataset.n];requestAnimationFrame(()=>pick(n,true))}};
+document.querySelectorAll('#gquick button').forEach(b=>b.onclick=()=>{$('ge').value=b.dataset.e;runGamma()});
+$('knl').innerHTML=ALL.filter(n=>!n.model).map(n=>`<option value="${nm(n)}">`).join('');
+$('flt').innerHTML=FLTS.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('');$('flt').value=S.flt;$('flt').onchange=e=>{S.flt=e.target.value;save();refresh()};
+$('s-nav').value=S.nav;$('s-nav').onchange=e=>{S.nav=e.target.value;save();applyNav()};
+new ResizeObserver(()=>{if(!$('p-tools').hidden&&calcN)runCalc()}).observe($('p-tools'));
+/* ---------- nuclide finder ---------- */
+const HU=[['s',1],['min',60],['h',3600],['d',86400],['y',YR]];
+function findEl(q){q=q.trim().toLowerCase();if(!q)return 0;const z=SYM.findIndex(s=>s.toLowerCase()==q);if(z>0)return z;const z2=NAME.findIndex(s=>s.toLowerCase()==q);if(z2>0)return z2;const n=+q;return n>0&&n<=118?n:-1}
+function finderRows(){const z=findEl($('fel').value),u0=HU.find(h=>h[0]==$('fh0u').value)[1],u1=HU.find(h=>h[0]==$('fh1u').value)[1];
+ const h0=$('fh0').value===''?-1:+$('fh0').value*u0,h1=$('fh1').value===''?Infinity:+$('fh1').value*u1,m=$('fmode').value,d=$('fdata').value;
+ let r=ALL.filter(n=>{if(z>0&&n.Z!=z)return false;if(z<0)return false;if(d=='meas'&&n.model)return false;if(d=='nat'&&n.ab==null)return false;if(d=='gamma'&&!RAD[n.Z+'-'+n.A]?.g.length)return false;
+  if(m=='S')return n.hl===Infinity;if(m&&!n.modes.some(x=>x[0]==m&&x[1]>=0.01))return false;if(h0>=0&&!(n.hl>=h0))return false;if(isFinite(h1)&&!(n.hl<=h1))return false;return true});
+ const s=$('fsort').value;r.sort(s=='hl'?(a,b)=>a.hl-b.hl:s=='a'?(a,b)=>a.A-b.A||a.Z-b.Z:(a,b)=>a.Z-b.Z||a.A-b.A);return r}
+function topG(n){const g=RAD[n.Z+'-'+n.A]?.g.filter(x=>x[0]!=511).sort((a,b)=>b[1]-a[1])[0];return g?g[0]+' keV':''}
+function runFinder(){const r=finderRows(),box=$('fres');if($('fel').value.trim()&&findEl($('fel').value)<0){box.innerHTML='<p class="note">Element not recognised. Use a symbol (U), a name (uranium) or an atomic number (92).</p>';return}
+ const show=r.slice(0,200);
+ box.innerHTML=`<div class="fhead"><b>${r.length} nuclide${r.length==1?'':'s'}</b>${r.length>200?' (first 200 shown)':''}<button class="btn" id="fcsv" type="button">Copy as CSV</button></div>
+ ${show.length?`<div class="scroll"><table class="srows ctab"><thead><tr><th>Nuclide</th><th>Half-life</th><th>Decays by</th><th>Main γ</th></tr></thead><tbody>${show.map(n=>`<tr class="gl" data-z="${n.Z}" data-n="${n.N}"><td><button class="link">${nm(n)}</button>${n.model?' <span class="mu">est.</span>':''}</td><td>${hlS(n,1)}</td><td>${n.modes.length?n.modes.filter(x=>x[1]>=0.01).map(x=>ML[x[0]]).join(', '):'stable'}</td><td>${topG(n)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+ $('fcsv').onclick=()=>{const csv=['nuclide,Z,N,A,half_life_s,half_life,decay_modes,natural_abundance_percent,main_gamma_keV',...r.map(n=>[nm(n),n.Z,n.N,n.A,isFinite(n.hl)?n.hl:'stable',hlS(n),n.modes.map(x=>ML[x[0]]+' '+pct(x[1])).join('; '),n.ab??'',topG(n).replace(' keV','')].map(v=>/[,;"]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(','))].join('\n');
+  navigator.clipboard?.writeText(csv).then(()=>$('fcsv').textContent='Copied '+r.length+' rows',()=>$('fcsv').textContent='Copy blocked')}}
+$('fres').onclick=e=>{const t=e.target.closest('.gl');if(t){tab('chart');const n=G[+t.dataset.z][+t.dataset.n];requestAnimationFrame(()=>pick(n,true))}};
+['fel','fh0','fh1'].forEach(id=>$(id).oninput=runFinder);['fh0u','fh1u','fmode','fdata','fsort'].forEach(id=>$(id).onchange=runFinder);
+['fh0u','fh1u'].forEach(id=>$(id).innerHTML=HU.map(h=>`<option>${h[0]}</option>`).join(''));$('fh1u').value='y';$('fh0u').value='d';
+
+/* ---------- unit converter ---------- */
+const UQ={'Activity':[['Bq',1],['kBq',1e3],['MBq',1e6],['GBq',1e9],['TBq',1e12],['Ci',3.7e10],['mCi',3.7e7],['µCi',3.7e4],['nCi',37],['pCi',0.037],['dpm',1/60]],
+ 'Absorbed dose':[['Gy',1],['mGy',1e-3],['µGy',1e-6],['rad',0.01],['mrad',1e-5]],
+ 'Dose equivalent':[['Sv',1],['mSv',1e-3],['µSv',1e-6],['rem',0.01],['mrem',1e-5]],
+ 'Energy':[['eV',1],['keV',1e3],['MeV',1e6],['GeV',1e9],['J',1/1.602176634e-19],['erg',1e-7/1.602176634e-19],['u (mass)',931.49410242e6]]};
+function fillUnits(){const q=$('uq').value;$('uf').innerHTML=UQ[q].map(u=>`<option>${u[0]}</option>`).join('');runConv()}
+function runConv(){const q=$('uq').value,v=+$('uv').value,f=UQ[q].find(u=>u[0]==$('uf').value);if(!f||!isFinite(v)){$('ures').innerHTML='';return}
+ const base=v*f[1];$('ures').innerHTML=`<table class="srows">${UQ[q].map(u=>`<tr><th>${u[0]}</th><td><b>${sci(base/u[1],4)}</b></td></tr>`).join('')}</table>${q=='Dose equivalent'||q=='Absorbed dose'?'<p class="note">Gy and rad measure absorbed energy; Sv and rem weight it by radiation type. For gamma and beta radiation 1 Gy ≈ 1 Sv.</p>':''}`}
+$('uq').innerHTML=Object.keys(UQ).map(k=>`<option>${k}</option>`).join('');$('uq').onchange=fillUnits;$('uf').onchange=runConv;$('uv').oninput=runConv;fillUnits();
+
+/* ---------- gamma dose-rate estimate ---------- */
+function gammaMeV(n){const r=RAD[n.Z+'-'+n.A];return r&&r.g.length?r.g.reduce((s,g)=>s+g[0]/1000*g[1]/100,0):null}
+function doseLine(rows){const d=Math.max(0.01,+$('kdist').value||1);let s=0,miss=[];rows.forEach(r=>{if(!r.A)return;const e=gammaMeV(r.m);if(e==null){if(!RAD[r.m.Z+'-'+r.m.A])miss.push(nm(r.m))}else s+=r.A/1e6*e});
+ if(!s)return `<p class="note">No gamma-line data for this chain in the app, so no dose-rate estimate.</p>`;
+ const v=0.146*s/(d*d);return `<p class="lead">Gamma dose rate at ${d} m: about <b>${v>=1000?sci(v/1000)+' mSv/h':sci(v)+' µSv/h'}</b>.</p><p class="note">Rough estimate (±30%) for an unshielded point source in air, using only the gamma lines listed in this app${miss.length?'; '+miss.slice(0,6).join(', ')+(miss.length>6?'…':'')+' not counted':''}. Doubling the distance cuts it to a quarter.</p>`}
+
+/* ---------- shareable links ---------- */
+function nucFromHash(h){const m=h.match(/^([A-Za-z]{1,2})-(\d{1,3})$/);if(!m)return null;return parseQ(m[1]+'-'+m[2])}
+/* ---------- tabs ---------- */
+const TABS=['chart','chains','tools','stats','help','simple'];
+function tab(t){const hn=!TABS.includes(t)&&typeof nucFromHash=='function'?nucFromHash(t):null;if(hn){t='chart';requestAnimationFrame(()=>pick(hn,true))}if(!TABS.includes(t))t='chart';TABS.forEach(k=>{$('p-'+k).hidden=k!=t;if(k!='simple')$('t-'+k).setAttribute('aria-selected',k==t)});const sm=t=='simple';document.body.dataset.mode=sm?'simple':'full';$('simb').textContent=sm?'Full chart':'Simple view';$('sub').textContent=sm?'One tile per element. Tap an element to see its isotopes.':'Every nuclide by neutrons (N) and protons (Z). Drag, pinch or scroll to explore; tap a square for details.';if(S.mode!=(sm?'simple':'full')){S.mode=sm?'simple':'full';save()}if(sm)renderSimple();if(t=='tools'&&!calcN&&sel&&isFinite(sel.hl)){$('knuc').value=nm(sel);runCalc()}if(t!='chains')stopPlay();
+ if(location.hash!='#'+t)history.replaceState(null,'','#'+t);if(t=='chains'&&!curEl)chooseEl(92);if(t=='stats')renderStats();if(t=='help')buildFigs();
+ if(t=='chart')requestAnimationFrame(()=>{if(cv.clientWidth!=cw0||cv.clientHeight!=ch0){const f=!cw0;size();if(f)fit()}req()})}
+TABS.forEach(k=>{if(k!='simple')$('t-'+k).onclick=()=>tab(k)});$('simb').onclick=()=>tab(document.body.dataset.mode=='simple'?'chart':'simple');
+addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+const themeCh=()=>{};
+new MutationObserver(themeCh).observe(root,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeCh);
+legend();
+applyNav();
+tab(location.hash.slice(1)||(S.mode=='simple'?'simple':'chart'));
+pick(G[92][146],false);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
