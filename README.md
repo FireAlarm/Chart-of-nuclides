@@ -26,6 +26,8 @@ No account, no ads, no tracking. Your settings and saved nuclides stay on your o
 - **Unit converter:** Bq/Ci, Gy/rad, Sv/rem and eV/J
 - **Simple view:** a periodic table of just the elements
 - Several colour themes, 5 fonts, and an optional side menu
+- 
+<img width="1469" height="948" alt="image" src="https://github.com/user-attachments/assets/6250e07a-f858-4326-9512-764488509840" />
 
 ## Accuracy
 
