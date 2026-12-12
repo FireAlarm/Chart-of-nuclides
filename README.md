@@ -8,7 +8,7 @@ I built this because I wanted a chart of nuclides that was easy to use, worked o
 
 ## How to use it
 
-- **Browser:** open the web version in any browser.
+- **Browser:** open the web version in any browser. https://firealarm.github.io/Chart-of-nuclides
 - **Phone:** add it to your iPhone or Android home screen and it works with no signal.
 - **Windows:** download the app from the `windows` folder.
 - **Linux, Mac and Chromebook:** use the web version and install it from your browser's address bar.
