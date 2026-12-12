@@ -2,9 +2,9 @@ CHART OF NUCLIDES - offline desktop edition
 ===========================================
 
 A native Windows program (no browser, no HTML, no internet needed).
-Double-click ChartOfNuclides.exe to run it. Keep ChartOfNuclides.exe.manifest
-next to it: it gives the search box modern styling and sharp text on
-high-DPI screens. The program still runs without it.
+Double-click ChartOfNuclides.exe to run it. It is a single file: the icon
+and the Windows manifest (modern controls, sharp text on high-DPI screens)
+are built into it.
 
 Windows may show a SmartScreen warning the first time, because the exe is
 not code-signed. Choose "More info" > "Run anyway", or build it yourself
@@ -48,7 +48,7 @@ Menus:
          binding energy per nucleon, Q-values, separation energies),
          highlight isotopes/isotones/isobars, labels, magic-number lines,
          gaps, fading of model estimates, zoom, jump to a region.
-  Theme  7 themes (Wall chart, Plain paper, Lab notebook, Blueprint,
+  Theme  9 themes (Night (default), Match Windows, Wall chart, Plain paper, Lab notebook, Blueprint,
          Graphite, High contrast, Terminal), 5 fonts (Engineering =
          Bahnschrift, Humanist = Segoe UI, Serif = Cambria, Monospace =
          Consolas, Readable = Verdana), text colour, heading colour,
@@ -92,6 +92,8 @@ SOURCE CODE (folder src, Go language, no third-party libraries)
                path), gamma line finder, chart filters
   nav.go       side menu, saved/recent lists, copy text
   helpdata.go  Help text
+  rsrc_windows_amd64.syso  Windows resources linked into the exe: the
+               radiation-symbol icon and the application manifest
   win.go       Windows layer: window, menus, search box, mouse/keyboard,
                and the GDI implementation of Canvas (pure Win32 calls)
   other.go     stub so the code compiles on non-Windows systems
