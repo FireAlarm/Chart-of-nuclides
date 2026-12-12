@@ -86,16 +86,17 @@ var (
 	pGetDeviceCaps          = gdi32.NewProc("GetDeviceCaps")
 	pCreateSolidBrush       = gdi32.NewProc("CreateSolidBrush")
 
-	pGetModuleHandleW      = kernel32.NewProc("GetModuleHandleW")
-	pGlobalAlloc           = kernel32.NewProc("GlobalAlloc")
-	pGlobalLock            = kernel32.NewProc("GlobalLock")
-	pGlobalUnlock          = kernel32.NewProc("GlobalUnlock")
-	pOpenClipboard         = user32.NewProc("OpenClipboard")
-	pEmptyClipboard        = user32.NewProc("EmptyClipboard")
-	pSetClipboardData      = user32.NewProc("SetClipboardData")
-	pCloseClipboard        = user32.NewProc("CloseClipboard")
-	pSetWindowTextW        = user32.NewProc("SetWindowTextW")
-	pDwmSetWindowAttribute = dwmapi.NewProc("DwmSetWindowAttribute")
+	pGetUserDefaultLocaleName = kernel32.NewProc("GetUserDefaultLocaleName")
+	pGetModuleHandleW         = kernel32.NewProc("GetModuleHandleW")
+	pGlobalAlloc              = kernel32.NewProc("GlobalAlloc")
+	pGlobalLock               = kernel32.NewProc("GlobalLock")
+	pGlobalUnlock             = kernel32.NewProc("GlobalUnlock")
+	pOpenClipboard            = user32.NewProc("OpenClipboard")
+	pEmptyClipboard           = user32.NewProc("EmptyClipboard")
+	pSetClipboardData         = user32.NewProc("SetClipboardData")
+	pCloseClipboard           = user32.NewProc("CloseClipboard")
+	pSetWindowTextW           = user32.NewProc("SetWindowTextW")
+	pDwmSetWindowAttribute    = dwmapi.NewProc("DwmSetWindowAttribute")
 )
 
 const (
@@ -450,6 +451,22 @@ func rebuildMenu() {
 	curMenu = m
 	pDrawMenuBar.Call(hwnd)
 	app.MenuDirty = false
+	if hBtn != 0 && lastLang != curLang {
+		lastLang = curLang
+		pSetWindowTextW.Call(hBtn, uintptr(unsafe.Pointer(u16(tr("Find")))))
+		pSendMessageW.Call(hEdit, 0x1501, 1, uintptr(unsafe.Pointer(u16(tr("Find e.g. U-235"))))) // EM_SETCUEBANNER
+		pSetWindowTextW.Call(hwnd, uintptr(unsafe.Pointer(u16(tr("Chart of nuclides")))))
+	}
+}
+
+var lastLang string
+
+// readSysLang asks Windows for the user's language, e.g. "de-DE".
+func readSysLang() {
+	buf := make([]uint16, 85)
+	if n, _, _ := pGetUserDefaultLocaleName.Call(uintptr(unsafe.Pointer(&buf[0])), 85); n > 1 {
+		SysLang = syscall.UTF16ToString(buf)
+	}
 }
 
 func themeChanged() {
@@ -497,11 +514,12 @@ func layoutCtl() {
 }
 
 func aboutBox() {
-	t := "Chart of nuclides — offline desktop edition\n\n" +
-		"Evaluated data for the stable nuclides and about 510 important radionuclides, natural abundances and key gamma lines are built in. " +
-		"All other nuclides, and the Q-values and separation energies, are liquid-drop model estimates and only indicative.\n\n" +
-		"Settings are saved in your user profile (AppData\\Roaming\\ChartOfNuclides)."
-	pMessageBoxW.Call(hwnd, uintptr(unsafe.Pointer(u16(t))), uintptr(unsafe.Pointer(u16("About"))), 0x40)
+	t := tr("Chart of nuclides — offline desktop edition") + "\n\n" +
+		tr("Evaluated data for the stable nuclides and about 510 important radionuclides, natural abundances and key gamma lines are built in.") + " " +
+		tr("All other nuclides, and the Q-values and separation energies, are liquid-drop model estimates and only indicative.") + "\n\n" +
+		tr("Settings are saved in your user profile (AppData\\Roaming\\ChartOfNuclides).") + "\n\n" +
+		tr("The translations were made with the help of AI and may contain mistakes.")
+	pMessageBoxW.Call(hwnd, uintptr(unsafe.Pointer(u16(t))), uintptr(unsafe.Pointer(u16(tr("About")))), 0x40)
 }
 
 func afterInput() {
@@ -753,6 +771,7 @@ func main() {
 		dpi = 96
 	}
 	initData()
+	readSysLang()
 	app = NewApp(float64(dpi) / 96)
 	canvas = newGDI()
 

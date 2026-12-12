@@ -119,7 +119,10 @@ func NewApp(sc float64) *App {
 	if a.S.Flt == "" {
 		a.S.Flt = "all"
 	}
-	a.applyTheme()
+	if a.S.Lang == "" {
+		a.S.Lang = "auto"
+	}
+	a.applyLang()
 	a.sel = G[92][146]
 	if a.S.Simple {
 		a.tab = TabSimple
@@ -218,7 +221,7 @@ func (a *App) div() []uint32 {
 	return []uint32{0x2166ac, 0x67a9cf, mid, 0xef8a62, 0xb2182b}
 }
 
-func (a *App) grey() uint32 {
+func (a *App) gray() uint32 {
 	if a.T.Dark {
 		return 0x2a3139
 	}
@@ -247,7 +250,7 @@ func (a *App) colOf(n *Nuc, cm string) uint32 {
 	m := a.cmode()
 	v, ok := m.F(n)
 	if !ok || math.IsNaN(v) || math.IsInf(v, 0) {
-		return a.grey()
+		return a.gray()
 	}
 	if m.Log {
 		v = math.Log10(v)
@@ -279,7 +282,7 @@ func (a *App) col(n *Nuc) uint32 {
 
 func (a *App) colc(n *Nuc) uint32 { a.col(n); return n.cc }
 
-// faded colour for model nuclides on the chart
+// faded color for model nuclides on the chart
 func (a *App) shown(n *Nuc) (uint32, uint32) {
 	c := a.col(n)
 	if a.S.Fade && n.Model {
@@ -320,6 +323,14 @@ func (a *App) vtxt(n *Nuc) string {
 func (a *App) save() { saveSettings(a.S); a.applyTheme() }
 
 func (a *App) FaceName() string {
+	switch curLang {
+	case "ja":
+		return "Yu Gothic UI"
+	case "zh":
+		return "Microsoft YaHei UI"
+	case "ko":
+		return "Malgun Gothic"
+	}
 	for _, f := range FONTS {
 		if f[0] == a.S.Font {
 			return f[2]
@@ -353,7 +364,7 @@ func (a *App) Menus() []MenuItem {
 	for i, t := range TABNAMES {
 		tb = append(tb, MenuItem{Label: t + "\tCtrl+" + strconv.Itoa(i+1), ID: 1600 + i, Checked: a.tab == i})
 	}
-	tb = append(tb, MenuItem{Sep: true}, MenuItem{Label: "Simple view (elements only)\tCtrl+E", ID: 1605, Checked: a.tab == TabSimple})
+	tb = append(tb, MenuItem{Sep: true}, MenuItem{Label: tr("Simple view (elements only)") + "\tCtrl+E", ID: 1605, Checked: a.tab == TabSimple})
 	for i, p := range PRESETS {
 		pr = append(pr, MenuItem{Label: p.Name, ID: 1700 + i})
 	}
@@ -361,13 +372,13 @@ func (a *App) Menus() []MenuItem {
 	for i, f := range FLTS {
 		fl = append(fl, MenuItem{Label: f[1], ID: 1150 + i, Checked: a.S.Flt == f[0]})
 	}
-	view := []MenuItem{{Label: "Colour by", Sub: cm}, {Label: "Show", Sub: fl}, {Label: "Highlight", Sub: hl}, {Sep: true},
-		{Label: "Side menu instead of tabs", ID: 1530, Checked: a.S.Nav == "side"}, {Sep: true},
-		{Label: "Labels when zoomed in", ID: 1500, Checked: a.S.Labels},
-		{Label: "Magic-number lines", ID: 1501, Checked: a.S.Magic},
-		{Label: "Gaps between squares", ID: 1502, Checked: a.S.Gaps},
-		{Label: "Fade model estimates", ID: 1503, Checked: a.S.Fade}, {Sep: true},
-		{Label: "Zoom in\t+", ID: 1510}, {Label: "Zoom out\t-", ID: 1511}, {Label: "Whole chart\tHome", ID: 1512}, {Label: "Jump to", Sub: pr}}
+	view := []MenuItem{{Label: tr("Color by"), Sub: cm}, {Label: tr("Show"), Sub: fl}, {Label: tr("Highlight"), Sub: hl}, {Sep: true},
+		{Label: tr("Side menu instead of tabs"), ID: 1530, Checked: a.S.Nav == "side"}, {Sep: true},
+		{Label: tr("Labels when zoomed in"), ID: 1500, Checked: a.S.Labels},
+		{Label: tr("Magic-number lines"), ID: 1501, Checked: a.S.Magic},
+		{Label: tr("Gaps between squares"), ID: 1502, Checked: a.S.Gaps},
+		{Label: tr("Fade model estimates"), ID: 1503, Checked: a.S.Fade}, {Sep: true},
+		{Label: tr("Zoom in") + "\t+", ID: 1510}, {Label: tr("Zoom out") + "\t-", ID: 1511}, {Label: tr("Whole chart") + "\tHome", ID: 1512}, {Label: tr("Jump to"), Sub: pr}}
 	var fo, tc, hc []MenuItem
 	for i, f := range FONTS {
 		fo = append(fo, MenuItem{Label: f[1] + " (" + f[2] + ")", ID: 2000 + i, Checked: a.S.Font == f[0]})
@@ -378,8 +389,8 @@ func (a *App) Menus() []MenuItem {
 	for i, o := range HEADCOLS {
 		hc = append(hc, MenuItem{Label: o.Name, ID: 2200 + i, Checked: a.S.Head == o.Key})
 	}
-	theme := append(th, MenuItem{Sep: true}, MenuItem{Label: "Font", Sub: fo}, MenuItem{Label: "Text colour", Sub: tc}, MenuItem{Label: "Heading colour", Sub: hc}, MenuItem{Sep: true}, MenuItem{Label: "Decay colours", Sub: pl}, MenuItem{Label: "Half-life palette", Sub: hp}, MenuItem{Sep: true}, MenuItem{Label: "Reset all settings", ID: 1800})
-	return []MenuItem{{Label: "&Go", Sub: tb}, {Label: "&View", Sub: view}, {Label: "&Theme", Sub: theme}, {Label: "&Help", Sub: []MenuItem{{Label: "How to read the chart", ID: 1604}, {Label: "About this program", ID: 1900}}}}
+	theme := append(th, MenuItem{Sep: true}, MenuItem{Label: tr("Font"), Sub: fo}, MenuItem{Label: tr("Text color"), Sub: tc}, MenuItem{Label: tr("Heading color"), Sub: hc}, MenuItem{Sep: true}, MenuItem{Label: tr("Decay colors"), Sub: pl}, MenuItem{Label: tr("Half-life palette"), Sub: hp}, MenuItem{Sep: true}, MenuItem{Label: tr("Reset all settings"), ID: 1800})
+	return []MenuItem{{Label: tr("&Go"), Sub: tb}, {Label: tr("&View"), Sub: view}, {Label: tr("&Theme"), Sub: theme}, {Label: tr("&Language"), Sub: a.langMenu()}, {Label: tr("&Help"), Sub: []MenuItem{{Label: tr("How to read the chart"), ID: 1604}, {Label: tr("About this program"), ID: 1900}}}}
 }
 
 var HLTS = [][2]string{{"none", "None"}, {"z", "Isotopes (same Z)"}, {"n", "Isotones (same N)"}, {"a", "Isobars (same A)"}}
@@ -438,6 +449,12 @@ func (a *App) Command(id int) bool {
 		} else {
 			a.S.Nav = "side"
 		}
+	case id == 4100:
+		a.S.Lang = "auto"
+		a.applyLang()
+	case id > 4100 && id <= 4100+len(LANGS):
+		a.S.Lang = LANGS[id-4101][0]
+		a.applyLang()
 	case id >= 3000 && id < 3000+len(AUN):
 		a.cU = AUN[id-3000]
 		return false
@@ -479,6 +496,7 @@ func (a *App) Command(id int) bool {
 		return false
 	case id == 1800:
 		a.S = DEFS
+		a.applyLang()
 	case id == 1900:
 		return true
 	default:
@@ -742,7 +760,7 @@ func (a *App) Tick() bool {
 func (a *App) Search(q string) {
 	n := parseQuery(q)
 	if n == nil {
-		a.Msg = "Not found. Try U-235 or 60Co."
+		a.Msg = tr("Not found. Try U-235 or 60Co.")
 		return
 	}
 	a.Msg = ""
@@ -915,7 +933,7 @@ func (a *App) paintTop(c Canvas) {
 	c.Fill(0, 0, a.W, h, a.T.Band)
 	c.Line(0, h-1, a.W, h-1, a.T.Line, 1, false)
 	ft := a.font(23, 700)
-	title := "Chart of nuclides"
+	title := tr("Chart of nuclides")
 	tx := a.d(18)
 	if a.S.Nav == "side" {
 		hb := a.d(36)
@@ -931,7 +949,7 @@ func (a *App) paintTop(c Canvas) {
 	x := tx + c.TW(title, ft) + a.d(28)
 	if a.S.Nav == "side" {
 		f := a.font(15, 600)
-		names := append(append([]string{}, TABNAMES...), "Simple view")
+		names := append(append([]string{}, TABNAMES...), tr("Simple view"))
 		c.Text(x, (h-f.Px)/2-a.d(1), names[mini(a.tab, len(names)-1)], mix(a.T.Band, a.T.BandInk, 0.8), f)
 	} else if a.tab != TabSimple {
 		f := a.font(15, 600)
@@ -949,16 +967,16 @@ func (a *App) paintTop(c Canvas) {
 		}
 	} else {
 		f := a.font(14, 400)
-		c.Text(x, (h-f.Px)/2, "Simple view · one tile per element", mix(a.T.Band, a.T.BandInk, 0.72), f)
+		c.Text(x, (h-f.Px)/2, tr("Simple view · one tile per element"), mix(a.T.Band, a.T.BandInk, 0.72), f)
 	}
 	// simple / full toggle at the right
 	if a.S.Nav == "side" {
 		goto msg
 	}
 	{
-		lbl := "Simple view"
+		lbl := tr("Simple view")
 		if a.tab == TabSimple {
-			lbl = "Full chart"
+			lbl = tr("Full chart")
 		}
 		f := a.font(14, 600)
 		bw := c.TW(lbl, f) + a.d(26)
@@ -1023,35 +1041,35 @@ func (a *App) paintChart(c Canvas) {
 	ty := a.tb() + a.d(7)
 	x := a.d(12)
 	cm := a.cmode()
-	x += a.button(c, x, ty, "Colour: "+cm.Name+" ▼", false, false, func() {
+	x += a.button(c, x, ty, tr("Color:")+" "+cm.Name+" ▼", false, false, func() {
 		var it []MenuItem
 		for i, m := range CMODES {
 			it = append(it, MenuItem{Label: m.Name, ID: 1000 + i, Checked: a.S.CMode == m.Key})
 		}
 		a.popup, a.popX, a.popY = it, a.d(12), ty+a.d(34)
 	}) + a.d(6)
-	hn := "None"
+	hn := HLTS[0][1]
 	for _, hh := range HLTS {
 		if hh[0] == a.S.Hlt {
 			hn = hh[1]
 		}
 	}
 	hx := x
-	x += a.button(c, x, ty, "Highlight: "+hn+" ▼", false, false, func() {
+	x += a.button(c, x, ty, tr("Highlight:")+" "+hn+" ▼", false, false, func() {
 		var it []MenuItem
 		for i, hh := range HLTS {
 			it = append(it, MenuItem{Label: hh[1], ID: 1100 + i, Checked: a.S.Hlt == hh[0]})
 		}
 		a.popup, a.popX, a.popY = it, hx, ty+a.d(34)
 	}) + a.d(6)
-	fn := "Everything"
+	fn := FLTS[0][1]
 	for _, f := range FLTS {
 		if f[0] == a.S.Flt {
 			fn = f[1]
 		}
 	}
 	fx := x
-	x += a.button(c, x, ty, "Show: "+fn+" ▼", a.S.Flt != "all", false, func() {
+	x += a.button(c, x, ty, tr("Show:")+" "+fn+" ▼", a.S.Flt != "all", false, func() {
 		var it []MenuItem
 		for i, f := range FLTS {
 			it = append(it, MenuItem{Label: f[1], ID: 1150 + i, Checked: a.S.Flt == f[0]})
@@ -1060,9 +1078,9 @@ func (a *App) paintChart(c Canvas) {
 	}) + a.d(6)
 	x += a.button(c, x, ty, "+", false, false, func() { a.zoomCenter(1.6) }) + a.d(4)
 	x += a.button(c, x, ty, "−", false, false, func() { a.zoomCenter(1 / 1.6) }) + a.d(4)
-	x += a.button(c, x, ty, "Whole chart", false, false, func() { a.fit() }) + a.d(6)
+	x += a.button(c, x, ty, tr("Whole chart"), false, false, func() { a.fit() }) + a.d(6)
 	px := x
-	x += a.button(c, x, ty, "Jump to ▼", false, false, func() {
+	x += a.button(c, x, ty, tr("Jump to")+" ▼", false, false, func() {
 		var it []MenuItem
 		for i, p := range PRESETS {
 			it = append(it, MenuItem{Label: p.Name, ID: 1700 + i})
@@ -1315,12 +1333,12 @@ func (a *App) drawLegend(c Canvas, x, y, w int) {
 	}
 	switch a.S.CMode {
 	case "mode":
-		put(a.T.St, "Stable")
-		for _, m := range [][2]string{{"B-", "β⁻"}, {"EC", "EC / β⁺"}, {"A", "α"}, {"SF", "Fission"}, {"P", "Proton emission"}, {"N", "Neutron emission"}, {"2B-", "Double β"}} {
+		put(a.T.St, tr("Stable"))
+		for _, m := range [][2]string{{"B-", "β⁻"}, {"EC", "EC / β⁺"}, {"A", "α"}, {"SF", tr("Fission")}, {"P", tr("Proton emission")}, {"N", tr("Neutron emission")}, {"2B-", tr("Double β")}} {
 			put(a.MC[m[0]], m[1])
 		}
 	case "hl":
-		put(a.T.St, "Stable")
+		put(a.T.St, tr("Stable"))
 		for i, b := range HB {
 			put(a.HC[i], b.L)
 		}
@@ -1332,7 +1350,7 @@ func (a *App) drawLegend(c Canvas, x, y, w int) {
 		m := a.cmode()
 		t := m.Name
 		if m.Mdl {
-			t += " (mass-model estimate)"
+			t += " " + tr("(mass-model estimate)")
 		}
 		fb := a.font(13, 600)
 		c.Text(cx, cy, t, a.T.Ink, fb)
@@ -1355,11 +1373,11 @@ func (a *App) drawLegend(c Canvas, x, y, w int) {
 		c.Text(cx, cy, hi, a.T.Mute, f)
 		cx += c.TW(hi, f) + a.d(16)
 		if a.S.CMode == "ab" {
-			put(a.grey(), "Not found in nature")
+			put(a.gray(), tr("Not found in nature"))
 		}
 	}
 	if a.S.Magic && a.S.CMode == "mode" {
-		put(mix(a.T.Bg, a.T.Ink, 0.45), "Dashed lines: magic numbers")
+		put(mix(a.T.Bg, a.T.Ink, 0.45), tr("Dashed lines: magic numbers"))
 	}
 }
 
@@ -1396,7 +1414,7 @@ func (a *App) drawInfo(c Canvas, x, y, w int) int {
 	c.Text(x+ts+a.d(14), y+a.d(12), nm(n), a.Head, fh)
 	sub := NAME[n.Z]
 	if n.Model {
-		sub += " · model estimate"
+		sub += " · " + tr("model estimate")
 	}
 	c.Text(x+ts+a.d(14), y+a.d(44), sub, a.T.Mute, a.font(14, 400))
 	y += ts + a.d(14)
@@ -1406,15 +1424,15 @@ func (a *App) drawInfo(c Canvas, x, y, w int) int {
 	if n.HasAb {
 		ab = prec(n.Ab, 6) + "%"
 	} else if !math.IsInf(n.HL, 1) {
-		ab = "0 (not primordial)"
+		ab = tr("0 (not primordial)")
 	}
-	jp := "not included"
+	jp := tr("not included")
 	if n.Z%2 == 0 && n.N%2 == 0 {
 		jp = "0⁺"
 	}
-	kv := [][2]string{{"Protons Z", strconv.Itoa(n.Z)}, {"Neutrons N", strconv.Itoa(n.N)}, {"Mass number A", strconv.Itoa(n.A)}, {"Half-life", hlS(n, false)}, {"Spin-parity Jπ", jp}, {"Natural abundance", ab}, {"Even/odd", EOL[eo(n)]}}
+	kv := [][2]string{{tr("Protons Z"), strconv.Itoa(n.Z)}, {tr("Neutrons N"), strconv.Itoa(n.N)}, {tr("Mass number A"), strconv.Itoa(n.A)}, {tr("Half-life"), hlS(n, false)}, {tr("Spin-parity Jπ"), jp}, {tr("Natural abundance"), ab}, {tr("Even/odd"), EOL[eo(n)]}}
 	if l := lam(n); l > 0 {
-		kv = append(kv, [2]string{"Decay constant λ", sci(l) + " s⁻¹"}, [2]string{"Mean life τ", fmtHL(1/l, false)}, [2]string{"Specific activity", strings.SplitN(actStr(l*NAv/float64(n.A)), " · ", 2)[0] + " per g"})
+		kv = append(kv, [2]string{tr("Decay constant λ"), sci(l) + " s⁻¹"}, [2]string{tr("Mean life τ"), fmtHL(1/l, false)}, [2]string{tr("Specific activity"), tr("{0} per g", strings.SplitN(actStr(l*NAv/float64(n.A)), " · ", 2)[0])})
 	}
 	y = a.kvGrid(c, x, y, w, kv)
 
@@ -1422,7 +1440,7 @@ func (a *App) drawInfo(c Canvas, x, y, w int) int {
 	fbb := a.font(15, 600)
 	lh := a.d(24)
 	if len(n.Modes) == 0 {
-		c.Text(x, y, "Stable: no observed decay.", a.T.Ink, fb)
+		c.Text(x, y, tr("Stable: no observed decay."), a.T.Ink, fb)
 		y += lh
 	}
 	for _, m := range n.Modes {
@@ -1436,7 +1454,7 @@ func (a *App) drawInfo(c Canvas, x, y, w int) int {
 		c.Text(xx, y, t, a.T.Ink, fb)
 		xx += c.TW(t, fb) + a.d(6)
 		if m.M == "SF" {
-			c.Text(xx, y, "→ fission fragments", a.T.Ink, fb)
+			c.Text(xx, y, "→ "+tr("fission fragments"), a.T.Ink, fb)
 		} else if d := dau(n, m.M); d != nil {
 			c.Text(xx, y, "→", a.T.Ink, fb)
 			xx += c.TW("→ ", fb)
@@ -1455,7 +1473,7 @@ func (a *App) drawInfo(c Canvas, x, y, w int) int {
 		for _, p := range mp {
 			s = append(s, nm(p))
 		}
-		y = a.para(c, x, y, w, "Main path: "+strings.Join(s, " → "), a.font(14, 400), a.T.Ink) + a.d(8)
+		y = a.para(c, x, y, w, tr("Main path:")+" "+strings.Join(s, " → "), a.font(14, 400), a.T.Ink) + a.d(8)
 	}
 
 	// radiation box
@@ -1469,11 +1487,11 @@ func (a *App) drawInfo(c Canvas, x, y, w int) int {
 		for _, e := range ems {
 			bh += maxi(a.paraH(c, e.Text, f14, inner-a.d(70)), a.d(24)) + a.d(6)
 		}
-		bh += maxi(a.paraH(c, "Gamma rays: "+gam, f14, inner-a.d(40)), a.d(24)) + a.d(6)
+		bh += maxi(a.paraH(c, tr("Gamma rays: {0}", gam), f14, inner-a.d(40)), a.d(24)) + a.d(6)
 	}
-	yy := a.section(c, x, y+a.d(4), w, "Radiation released", 15)
+	yy := a.section(c, x, y+a.d(4), w, tr("Radiation released"), 15)
 	if n.HL == INF {
-		c.Text(x+a.d(12), yy, "None: this nuclide is stable.", a.T.Ink, f14)
+		c.Text(x+a.d(12), yy, tr("None: this nuclide is stable."), a.T.Ink, f14)
 	} else {
 		for _, e := range ems {
 			pw := a.pill(c, x+a.d(12), yy, e.Label, a.MC[e.Mode])
@@ -1481,33 +1499,33 @@ func (a *App) drawInfo(c Canvas, x, y, w int) int {
 			yy = maxi(ny, yy+a.d(24)) + a.d(6)
 		}
 		pw := a.pill(c, x+a.d(12), yy, "γ", 0xffffffff)
-		a.para(c, x+a.d(12)+pw+a.d(8), yy+a.d(1), inner-a.d(40), "Gamma rays: "+gam, f14, a.T.Ink)
+		a.para(c, x+a.d(12)+pw+a.d(8), yy+a.d(1), inner-a.d(40), tr("Gamma rays: {0}", gam), f14, a.T.Ink)
 	}
 	y += bh + a.d(12)
 
 	// mass & energy
 	p := phys(n)
-	y = a.section(c, x, y, w, "Mass and energy values", 15)
-	me := [][2]string{{"Binding energy B", fnum(p.B, 2, !p.Meas)}, {"B per nucleon", fnum(p.BA, 3, !p.Meas)}, {"Mass excess Δ", fnum(p.Me, 2, !p.Meas)}, {"Qβ⁻", fnum(p.Qb, 2, true)}, {"QEC", fnum(p.Qe, 2, true)}, {"Qα", fnum(p.Qa, 2, true)}, {"Sn", fnum(p.Sn, 2, true)}, {"Sp", fnum(p.Sp, 2, true)}, {"S2n", fnum(p.S2n, 2, true)}, {"S2p", fnum(p.S2p, 2, true)}}
+	y = a.section(c, x, y, w, tr("Mass and energy values"), 15)
+	me := [][2]string{{tr("Binding energy B"), fnum(p.B, 2, !p.Meas)}, {tr("B per nucleon"), fnum(p.BA, 3, !p.Meas)}, {tr("Mass excess Δ"), fnum(p.Me, 2, !p.Meas)}, {"Qβ⁻", fnum(p.Qb, 2, true)}, {"QEC", fnum(p.Qe, 2, true)}, {"Qα", fnum(p.Qa, 2, true)}, {"Sn", fnum(p.Sn, 2, true)}, {"Sp", fnum(p.Sp, 2, true)}, {"S2n", fnum(p.S2n, 2, true)}, {"S2p", fnum(p.S2p, 2, true)}}
 	y = a.kvGrid(c, x, y, w, me)
-	note := "Values marked ≈ come from the liquid-drop mass formula and can be off by a few MeV."
+	note := tr("Values marked ≈ come from the liquid-drop mass formula and can be off by a few MeV.")
 	if p.Meas {
-		note = "B, B/A and Δ are measured values. " + note
+		note = tr("B, B/A and Δ are measured values.") + " " + note
 	}
 	y = a.para(c, x, y, w, note, a.font(13, 400), a.T.Mute) + a.d(8)
 	if t, ok := NOTES[fmt.Sprintf("%d-%d", n.Z, n.A)]; ok {
-		y = a.para(c, x, y, w, t, a.font(14, 400), a.T.Mute) + a.d(8)
+		y = a.para(c, x, y, w, tr(t), a.font(14, 400), a.T.Mute) + a.d(8)
 	}
 	if n.Model {
-		y = a.para(c, x, y, w, "Values for this nuclide come from a simple physics model, not measurement, and may be off by orders of magnitude.", a.font(13, 400), a.T.Mute) + a.d(8)
+		y = a.para(c, x, y, w, tr("Values for this nuclide come from a simple physics model, not measurement, and may be off by orders of magnitude."), a.font(13, 400), a.T.Mute) + a.d(8)
 	}
 	y += a.d(4)
 	nn := n
 	bx := x
-	bx += a.button(c, bx, y, "Show decay chain", true, false, func() { a.setTab(TabChains); a.chooseEl(nn.Z, nn) }) + a.d(6)
-	sv := "Save"
+	bx += a.button(c, bx, y, tr("Show decay chain"), true, false, func() { a.setTab(TabChains); a.chooseEl(nn.Z, nn) }) + a.d(6)
+	sv := tr("Save")
 	if a.isFav(n) {
-		sv = "Remove from saved"
+		sv = tr("Remove from saved")
 	}
 	bw := c.TW(sv, a.font(14, 600)) + a.d(26)
 	if bx+bw > x+w {
@@ -1517,9 +1535,9 @@ func (a *App) drawInfo(c Canvas, x, y, w int) int {
 	bx += a.button(c, bx, y, sv, false, false, func() { a.toggleFav(nn) }) + a.d(6)
 	y += a.d(40)
 	bx = x
-	bx += a.button(c, bx, y, "Copy details", false, false, func() { a.Clip = a.copyText(nn) }) + a.d(6)
+	bx += a.button(c, bx, y, tr("Copy details"), false, false, func() { a.Clip = a.copyText(nn) }) + a.d(6)
 	if lam(n) > 0 {
-		a.button(c, bx, y, "Decay calculator", false, false, func() {
+		a.button(c, bx, y, tr("Decay calculator"), false, false, func() {
 			a.Fields[FNuc].Text, a.Fields[FNuc].Dirty = nm(nn), true
 			a.setTab(TabTools)
 		})
@@ -1640,7 +1658,7 @@ func (a *App) paintChains(c Canvas, x0, y, cw int) int {
 		a.addHit(bx, by, cs, cs, func() { a.chooseEl(zz, nil) })
 	}
 	y += int(9.45*float64(cs)) + a.d(8)
-	y = a.para(c, x0, y, cw, "Pink elements have no stable isotope. Pick an element, then an isotope.", a.font(13, 400), a.T.Mute) + a.d(6)
+	y = a.para(c, x0, y, cw, tr("Pink elements have no stable isotope. Pick an element, then an isotope."), a.font(13, 400), a.T.Mute) + a.d(6)
 	if a.ch == nil {
 		return y
 	}
@@ -1681,18 +1699,18 @@ func (a *App) paintChain(c Canvas, x0, y, cw int) int {
 	mp := ch.MP
 	sub := NAME[r.Z]
 	if r.Model {
-		sub += " · model estimate"
+		sub += " · " + tr("model estimate")
 	}
 	c.Text(x0, y, sub, a.T.Mute, a.font(14, 400))
 	y += a.d(22)
-	title := nm(r) + " decay chain"
+	title := tr("{0} decay chain", nm(r))
 	if r.HL == INF {
-		title = nm(r) + " is stable"
+		title = tr("{0} is stable", nm(r))
 	}
 	ft := a.font(30, 700)
 	c.Text(x0, y, title, a.Head, ft)
 	rr := r
-	a.button(c, x0+c.TW(title, ft)+a.d(20), y+a.d(4), "View on chart", false, false, func() { a.setTab(TabChart); a.pick(rr, true) })
+	a.button(c, x0+c.TW(title, ft)+a.d(20), y+a.d(4), tr("View on chart"), false, false, func() { a.setTab(TabChart); a.pick(rr, true) })
 	y += a.d(48)
 	fbody := a.font(16, 400)
 	nA, nB := 0, 0
@@ -1704,7 +1722,7 @@ func (a *App) paintChain(c Canvas, x0, y, cw int) int {
 		}
 	}
 	if r.HL == INF {
-		y = a.para(c, x0, y, cw, nm(r)+" does not decay.", fbody, a.T.Ink) + a.d(6)
+		y = a.para(c, x0, y, cw, tr("{0} does not decay.", nm(r)), fbody, a.T.Ink) + a.d(6)
 	} else {
 		var gem []string
 		for _, n := range mp {
@@ -1716,7 +1734,7 @@ func (a *App) paintChain(c Canvas, x0, y, cw int) int {
 					}
 				}
 				if best[1] >= 10 {
-					gem = append(gem, fmt.Sprintf("%s (%s keV)", nm(n), prec(best[0], 6)))
+					gem = append(gem, nm(n)+" ("+prec(best[0], 6)+" keV)")
 				}
 			}
 		}
@@ -1725,19 +1743,16 @@ func (a *App) paintChain(c Canvas, x0, y, cw int) int {
 		if len(mp) > 1 {
 			st := ""
 			if last.HL == INF {
-				st = " (stable)"
+				st = " " + tr("(stable)")
 			}
-			pl := "s"
-			if len(mp) == 2 {
-				pl = ""
-			}
-			s = fmt.Sprintf("%s turns into %s%s in %d step%s. Along the main path it gives off %d alpha and %d beta particles", nm(r), nm(last), st, len(mp)-1, pl, nA, nB)
+			s = untag(trn("{1} turns into {2} in <b>{0} step</b>.|{1} turns into {2} in <b>{0} steps</b>.", len(mp)-1, nm(r), nm(last)+st)) + " " +
+				untag(tr("Along the main path it gives off <b>{0} α</b> and <b>{1} β</b> particles.", nA, nB))
 			if len(gem) > 0 {
-				s += ", and the strongest gamma-ray emitters are " + strings.Join(gem, ", ")
+				s += " " + trn("The strongest gamma-ray emitter is {1}.|The strongest gamma-ray emitters are {1}.", len(gem), andList(gem))
 			}
-			s += ". "
+			s += " "
 		} else {
-			s = nm(r) + " mainly ends by spontaneous fission. "
+			s = tr("{0} mainly ends by spontaneous fission.", nm(r)) + " "
 		}
 		var slow *Nuc
 		for _, n := range mp {
@@ -1746,7 +1761,7 @@ func (a *App) paintChain(c Canvas, x0, y, cw int) int {
 			}
 		}
 		if slow != nil && len(mp) > 2 {
-			s += fmt.Sprintf("The slowest step is %s (%s), so it sets the pace of the whole chain.", nm(slow), hlS(slow, true))
+			s += untag(tr("The slowest step is {0} ({1}), so it sets the pace of the whole chain.", nm(slow), hlS(slow, true)))
 		}
 		y = a.para(c, x0, y, cw, s, fbody, a.T.Ink) + a.d(10)
 		// stat boxes
@@ -1759,15 +1774,19 @@ func (a *App) paintChain(c Canvas, x0, y, cw int) int {
 		e := strings.Join(ends, ", ")
 		if ch.Fis {
 			if e == "" {
-				e = "Fission"
+				e = tr("Fission")
 			} else {
-				e += " + fission"
+				e += " + " + tr("fission")
 			}
 		}
 		if e == "" {
 			e = "—"
 		}
-		boxes := [][2]string{{hlS(r, false), "Half-life of " + nm(r)}, {strconv.Itoa(len(ch.Nodes)), "Nuclides incl. side branches"}, {e, "End products"}}
+		nEnd := len(ends)
+		if ch.Fis {
+			nEnd++
+		}
+		boxes := [][2]string{{hlS(r, false), tr("Half-life of {0}", nm(r))}, {strconv.Itoa(len(ch.Nodes)), tr("Nuclides incl. side branches")}, {e, trn("End product|End products", nEnd)}}
 		var slow2 *Nuc
 		for _, n := range mp[1:] {
 			if !math.IsInf(n.HL, 1) && (slow2 == nil || n.HL > slow2.HL) {
@@ -1775,15 +1794,15 @@ func (a *App) paintChain(c Canvas, x0, y, cw int) int {
 			}
 		}
 		if slow2 != nil {
-			boxes = append(boxes, [2]string{nm(slow2), "Slowest later step (" + hlS(slow2, true) + ")"})
+			boxes = append(boxes, [2]string{nm(slow2), tr("Slowest later step ({0})", hlS(slow2, true))})
 		}
 		y = a.statBoxes(c, x0, y, cw, boxes, 22) + a.d(4)
 	}
 	if ps := parentsOf(r); len(ps) > 0 {
 		f := a.font(15, 400)
 		fl := a.font(15, 600)
-		c.Text(x0, y, "Fed by:", a.T.Ink, f)
-		xx := x0 + c.TW("Fed by:  ", f)
+		c.Text(x0, y, tr("Fed by:"), a.T.Ink, f)
+		xx := x0 + c.TW(tr("Fed by:")+"  ", f)
 		for _, p := range ps {
 			l := nm(p)
 			lw := c.TW(l, fl)
@@ -1806,30 +1825,30 @@ func (a *App) paintChain(c Canvas, x0, y, cw int) int {
 	c.Round(x0, y, cw, a.d(10), 0, a.T.Bg)
 	kh := a.d(34)
 	kx := x0
-	c.Text(x0, y+a.d(6), "Arrow directions on the grid:", a.T.Mute, a.font(14, 400))
-	kx += c.TW("Arrow directions on the grid:  ", a.font(14, 400))
+	c.Text(x0, y+a.d(6), tr("Arrow directions on the grid:"), a.T.Mute, a.font(14, 400))
+	kx += c.TW(tr("Arrow directions on the grid:")+"  ", a.font(14, 400))
 	for _, m := range []string{"A", "B-", "EC"} {
 		kx += a.pill(c, kx, y+a.d(4), GL[m]+" "+ML[m], a.MC[m]) + a.d(8)
 	}
-	c.Text(kx+a.d(6), y+a.d(6), "Thick arrows: main path · dashed: side branches", a.T.Mute, a.font(14, 400))
+	c.Text(kx+a.d(6), y+a.d(6), tr("Thick arrows: main path · dashed: side branches"), a.T.Mute, a.font(14, 400))
 	y += kh
 	// controls
 	bx := x0
 	branches := len(ch.Nodes) > len(mp)
 	if branches {
-		bx += a.button(c, bx, y, "Main path", false, a.view == "main", func() { a.view = "main" }) + a.d(4)
-		bx += a.button(c, bx, y, "All branches", false, a.view == "all", func() { a.view = "all" }) + a.d(16)
+		bx += a.button(c, bx, y, tr("Main path"), false, a.view == "main", func() { a.view = "main" }) + a.d(4)
+		bx += a.button(c, bx, y, tr("All branches"), false, a.view == "all", func() { a.view = "all" }) + a.d(16)
 	}
 	bx += a.button(c, bx, y, "◄", false, false, func() { a.Playing = false; a.setStep(a.step - 1) }) + a.d(4)
-	pl := "Play"
+	pl := tr("Play")
 	if a.Playing {
-		pl = "Pause"
+		pl = tr("Pause")
 	}
 	bx += a.button(c, bx, y, pl, true, false, func() { a.togglePlay() }) + a.d(4)
 	bx += a.button(c, bx, y, "►", false, false, func() { a.Playing = false; a.setStep(a.step + 1) }) + a.d(12)
-	st := "End"
+	st := tr("End")
 	if a.step < len(mp)-1 {
-		st = fmt.Sprintf("Step %d of %d", a.step+1, len(mp)-1)
+		st = tr("Step {0} of {1}", a.step+1, len(mp)-1)
 	}
 	c.Text(bx, y+a.d(7), st, a.T.Mute, a.font(14, 400))
 	y += a.d(44)
@@ -1838,8 +1857,8 @@ func (a *App) paintChain(c Canvas, x0, y, cw int) int {
 	// diagram
 	y = a.drawDiagram(c, x0, y, cw) + a.d(16)
 	// steps list
-	y = a.section(c, x0, y, cw, "Step by step", 22)
-	y = a.para(c, x0, y, cw, "Bars compare half-lives on a log scale: longer bar, slower step. Click a step to show it on the diagram.", a.font(13, 400), a.T.Mute) + a.d(6)
+	y = a.section(c, x0, y, cw, tr("Step by step"), 22)
+	y = a.para(c, x0, y, cw, tr("Bars compare half-lives on a log scale: longer bar, slower step. Click a step to show it on the diagram."), a.font(13, 400), a.T.Mute) + a.d(6)
 	for i, n := range mp {
 		y = a.stepRow(c, x0, y, cw, i, n) + a.d(8)
 	}
@@ -1882,21 +1901,24 @@ func (a *App) explainBox(c Canvas, x, y, w int) int {
 		m := stepMode(cur, nx)
 		if m != nil {
 			mode = m.M
-			head = nm(cur) + " → " + nm(nx) + " by "
+			head = nm(cur) + " → " + nm(nx)
+			if t := untag(tr("{0} by {1}", head, "\x00")); strings.HasSuffix(t, "\x00") {
+				head = strings.TrimSuffix(t, "\x00")
+			}
 			extra := ""
 			if m.F < 0.995 {
-				extra = " (" + pct(m.F) + " of atoms)"
+				extra = " " + tr("({0} of atoms)", pct(m.F))
 			}
 			lines = append(lines, MX[m.M]+fmt.Sprintf(" Z %d → %d, N %d → %d.", cur.Z, nx.Z, cur.N, nx.N)+extra)
-			lines = append(lines, "Half-life "+hlS(cur, false)+", so this step "+rel(cur.HL)+".")
+			lines = append(lines, tr("Half-life {0}, so this step {1}.", hlS(cur, false), rel(cur.HL)))
 			if rs := relShort(cur); rs != "" {
-				lines = append(lines, "Releases: "+rs+".")
+				lines = append(lines, tr("Releases: {0}", rs)+".")
 			}
 		}
 	} else if cur.HL == INF {
-		head = nm(cur) + " is stable, so the chain stops here."
+		head = untag(tr("{0} is stable, so the chain stops here.", nm(cur)))
 	} else {
-		head = nm(cur) + " ends the main path by spontaneous fission."
+		head = untag(tr("{0} ends the main path by spontaneous fission, splitting into lighter nuclei.", nm(cur)))
 	}
 	inner := w - a.d(32)
 	h := a.d(22) + a.d(26)
@@ -2079,15 +2101,15 @@ func (a *App) stepRow(c Canvas, x, y, w, i int, n *Nuc) int {
 			continue
 		}
 		if x.M == "SF" {
-			side = append(side, pct(x.F)+" split by fission")
+			side = append(side, tr("{0} split by fission", pct(x.F)))
 		} else if d := dau(n, x.M); d != nil {
-			side = append(side, pct(x.F)+" take a side branch: "+GL[x.M]+" "+ML[x.M]+" → "+branchText(d, a.ch.MS))
+			side = append(side, tr("{0} take a side branch: {1}", pct(x.F), GL[x.M]+" "+ML[x.M]+" → "+branchText(d, a.ch.MS)))
 		}
 	}
 	// measure
 	h := a.d(14) + a.d(26)
 	if !math.IsInf(n.HL, 1) {
-		h += a.d(24) + a.paraH(c, "This step "+rel(n.HL)+".", f, inner) + a.paraH(c, "Releases: "+relShort(n), fm, inner)
+		h += a.d(24) + a.paraH(c, tr("This step {0}.", rel(n.HL)), f, inner) + a.paraH(c, tr("Releases: {0}", relShort(n)), fm, inner)
 	} else {
 		h += a.d(24)
 	}
@@ -2124,18 +2146,18 @@ func (a *App) stepRow(c Canvas, x, y, w, i int, n *Nuc) int {
 		c.Round(xx, yy+a.d(5), int(float64(bw)*v), a.d(8), a.d(4), a.T.Acc)
 		ht := hlS(n, false)
 		if n.Model {
-			ht += " (model)"
+			ht += " " + tr("(model)")
 		}
 		c.Text(xx+bw+a.d(10), yy, ht, a.T.Ink, fm)
 		yy += a.d(24)
-		yy = a.para(c, xx, yy, inner, "This step "+rel(n.HL)+".", f, a.T.Ink)
+		yy = a.para(c, xx, yy, inner, tr("This step {0}.", rel(n.HL)), f, a.T.Ink)
 		rs := relShort(n)
 		if rs == "" {
 			rs = "—"
 		}
-		yy = a.para(c, xx, yy, inner, "Releases: "+rs, fm, a.T.Mute)
+		yy = a.para(c, xx, yy, inner, tr("Releases: {0}", rs), fm, a.T.Mute)
 	} else {
-		c.Text(xx, yy, "Stable. The chain ends here.", a.T.Ink, a.font(15, 600))
+		c.Text(xx, yy, untag(tr("<b>Stable.</b> The chain ends here.")), a.T.Ink, a.font(15, 600))
 		yy += a.d(24)
 	}
 	if m != nil {
@@ -2146,7 +2168,7 @@ func (a *App) stepRow(c Canvas, x, y, w, i int, n *Nuc) int {
 			}
 			return ""
 		}(), a.MC[m.M])
-		c.Text(xx+pw+a.d(8), yy+a.d(2), "becomes "+nm(nx), a.T.Ink, f)
+		c.Text(xx+pw+a.d(8), yy+a.d(2), tr("becomes {0}", nm(nx)), a.T.Ink, f)
 		yy += a.d(26)
 	}
 	for _, s := range side {
@@ -2158,7 +2180,7 @@ func (a *App) stepRow(c Canvas, x, y, w, i int, n *Nuc) int {
 /* ---------- stats tab ---------- */
 
 func (a *App) paintStats(c Canvas, x0, y, cw int) int {
-	c.Text(x0, y, "The nuclide landscape in numbers", a.Head, a.font(30, 700))
+	c.Text(x0, y, tr("The nuclide landscape in numbers"), a.Head, a.font(30, 700))
 	y += a.d(52)
 	var st, rad, md, nat, ev []*Nuc
 	for _, n := range ALL {
@@ -2183,8 +2205,8 @@ func (a *App) paintStats(c Canvas, x0, y, cw int) int {
 			gam++
 		}
 	}
-	y = a.statBoxes(c, x0, y, cw, [][2]string{{strconv.Itoa(len(ALL)), "Nuclides plotted"}, {strconv.Itoa(len(st)), "Stable"}, {strconv.Itoa(len(rad)), "Radionuclides with evaluated data"}, {strconv.Itoa(len(md)), "Model estimates"}, {strconv.Itoa(len(nat)), "Found in nature (primordial)"}, {strconv.Itoa(gam), "With gamma-ray lines listed"}}, 30)
-	y = a.para(c, x0, y+a.d(4), cw, "About 3,340 nuclides have been observed so far, and 251 are usually counted as stable. The extra squares at the edges of this chart are estimates, and isomers are not included.", a.font(14, 400), a.T.Mute) + a.d(14)
+	y = a.statBoxes(c, x0, y, cw, [][2]string{{strconv.Itoa(len(ALL)), tr("Nuclides plotted")}, {strconv.Itoa(len(st)), tr("Stable")}, {strconv.Itoa(len(rad)), tr("Radionuclides with evaluated data")}, {strconv.Itoa(len(md)), tr("Model estimates")}, {strconv.Itoa(len(nat)), tr("Found in nature (primordial)")}, {strconv.Itoa(gam), tr("With gamma-ray lines listed")}}, 30)
+	y = a.para(c, x0, y+a.d(4), cw, tr("About 3,340 nuclides have been observed so far, and 251 are usually counted as stable. The extra squares at the edges of this chart are estimates, and isomers are not included."), a.font(14, 400), a.T.Mute) + a.d(14)
 
 	pm := func(n *Nuc) string {
 		if n.HL == INF {
@@ -2200,9 +2222,9 @@ func (a *App) paintStats(c Canvas, x0, y, cw int) int {
 		ce[pm(n)]++
 	}
 	order := []string{"S", "B-", "EC", "A", "SF", "P", "N", "2B-", "2EC", "B-N"}
-	lbl := map[string]string{"S": "Stable", "B-": "β⁻ decay", "EC": "EC / β⁺", "A": "α decay", "SF": "Spontaneous fission", "P": "Proton emission", "N": "Neutron emission", "2B-": "Double β⁻", "2EC": "Double EC", "B-N": "β⁻ + neutron"}
-	y = a.section(c, x0, y, cw, "How the nuclides decay", 22)
-	y = a.para(c, x0, y, cw, "Main decay mode of every plotted nuclide. The grey figure counts only those with evaluated data.", a.font(13, 400), a.T.Mute) + a.d(4)
+	lbl := map[string]string{"S": tr("Stable"), "B-": tr("β⁻ decay"), "EC": "EC / β⁺", "A": tr("α decay"), "SF": tr("Spontaneous fission"), "P": tr("Proton emission"), "N": tr("Neutron emission"), "2B-": tr("Double β⁻"), "2EC": tr("Double EC"), "B-N": tr("β⁻ + neutron")}
+	y = a.section(c, x0, y, cw, tr("How the nuclides decay"), 22)
+	y = a.para(c, x0, y, cw, tr("Main decay mode of every plotted nuclide. The gray figure counts only those with evaluated data."), a.font(13, 400), a.T.Mute) + a.d(4)
 	mx := 0
 	for _, m := range order {
 		mx = maxi(mx, ca[m])
@@ -2215,10 +2237,10 @@ func (a *App) paintStats(c Canvas, x0, y, cw int) int {
 		if m == "S" {
 			col = a.T.St
 		}
-		y = a.barRow(c, x0, y, cw, lbl[m], float64(ca[m])/float64(mx), col, strconv.Itoa(ca[m]), strconv.Itoa(ce[m])+" evaluated")
+		y = a.barRow(c, x0, y, cw, lbl[m], float64(ca[m])/float64(mx), col, strconv.Itoa(ca[m]), tr("{0} evaluated", ce[m]))
 	}
 	y += a.d(14)
-	y = a.section(c, x0, y, cw, "Half-lives of evaluated radionuclides", 22) + a.d(4)
+	y = a.section(c, x0, y, cw, tr("Half-lives of evaluated radionuclides"), 22) + a.d(4)
 	hb := make([]int, len(HB))
 	for _, n := range rad {
 		hb[hbin(n.HL)]++
@@ -2231,8 +2253,8 @@ func (a *App) paintStats(c Canvas, x0, y, cw int) int {
 		y = a.barRow(c, x0, y, cw, b.L, float64(hb[i])/float64(hm), a.HC[i], strconv.Itoa(hb[i]), "")
 	}
 	y += a.d(14)
-	y = a.section(c, x0, y, cw, "Isotopes per element", 22)
-	y = a.para(c, x0, y, cw, "Light bars are all plotted isotopes; dark bars the stable ones. Element 1 is on the left, 118 on the right.", a.font(13, 400), a.T.Mute) + a.d(6)
+	y = a.section(c, x0, y, cw, tr("Isotopes per element"), 22)
+	y = a.para(c, x0, y, cw, tr("Light bars are all plotted isotopes; dark bars the stable ones. Element 1 is on the left, 118 on the right."), a.font(13, 400), a.T.Mute) + a.d(6)
 	type pe struct{ z, all, st int }
 	var per []pe
 	pmx := 0
@@ -2274,10 +2296,10 @@ func (a *App) paintStats(c Canvas, x0, y, cw int) int {
 		c.Text(clampi(xx, x0, x0+cw-c.TW(l.s, fl)), y+ch+a.d(4), l.s, a.T.Mute, fl)
 	}
 	y += ch + a.d(26)
-	y = a.para(c, x0, y, cw, "Click a bar to open that element's decay chains.", a.font(13, 400), a.T.Mute) + a.d(14)
+	y = a.para(c, x0, y, cw, tr("Click a bar to open that element's decay chains."), a.font(13, 400), a.T.Mute) + a.d(14)
 
 	// records
-	y = a.section(c, x0, y, cw, "Records", 22) + a.d(4)
+	y = a.section(c, x0, y, cw, tr("Records"), 22) + a.d(4)
 	var longR, shortR, heavy *Nuc
 	for _, n := range rad {
 		if longR == nil || n.HL > longR.HL {
@@ -2327,14 +2349,14 @@ func (a *App) paintStats(c Canvas, x0, y, cw int) int {
 		v    string
 		link []*Nuc
 	}{
-		{"Longest-lived radionuclide", nm(longR) + ": " + hlS(longR, false) + " (double beta decay)", []*Nuc{longR}},
-		{"Shortest-lived evaluated nuclide", nm(shortR) + ": " + hlS(shortR, false), []*Nuc{shortR}},
-		{"Most tightly bound nucleus", fmt.Sprintf("%s-%d: %.3f MeV per nucleon, just ahead of %s-%d and %s-%d", SYM[bxs[0].z], bxs[0].a, bxs[0].ba, SYM[bxs[1].z], bxs[1].a, SYM[bxs[2].z], bxs[2].a), []*Nuc{G[bxs[0].z][bxs[0].a-bxs[0].z]}},
-		{"Most stable isotopes", fmt.Sprintf("%s with %d", NAME[mostSt.z], mostSt.st), nil},
-		{"Most isotopes plotted", fmt.Sprintf("%s with %d", NAME[mostAll.z], mostAll.all), nil},
-		{"Heaviest stable nuclide", nm(heavy), []*Nuc{heavy}},
-		{"Elements below lead with no stable isotope", strings.Join(noSt, " and "), nil},
-		{"Doubly magic nuclei plotted", "", dm},
+		{tr("Longest-lived radionuclide"), nm(longR) + ": " + hlS(longR, false) + " " + tr("(double beta decay)"), []*Nuc{longR}},
+		{tr("Shortest-lived evaluated nuclide"), nm(shortR) + ": " + hlS(shortR, false), []*Nuc{shortR}},
+		{tr("Most tightly bound nucleus"), fmt.Sprintf("%s-%d: ", SYM[bxs[0].z], bxs[0].a) + tr("{0} MeV per nucleon, just ahead of {1}", fmt.Sprintf("%.3f", bxs[0].ba), andList([]string{fmt.Sprintf("%s-%d", SYM[bxs[1].z], bxs[1].a), fmt.Sprintf("%s-%d", SYM[bxs[2].z], bxs[2].a)})), []*Nuc{G[bxs[0].z][bxs[0].a-bxs[0].z]}},
+		{tr("Most stable isotopes"), tr("{0} with {1}", NAME[mostSt.z], mostSt.st), nil},
+		{tr("Most isotopes plotted"), tr("{0} with {1}", NAME[mostAll.z], mostAll.all), nil},
+		{tr("Heaviest stable nuclide"), nm(heavy), []*Nuc{heavy}},
+		{tr("Elements below lead with no stable isotope"), andList(noSt), nil},
+		{tr("Doubly magic nuclei plotted"), "", dm},
 	}
 	for _, r := range recs {
 		hh := a.d(62)

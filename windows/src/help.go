@@ -7,24 +7,25 @@ import (
 )
 
 func nucNote(n *Nuc) [2]string {
-	t := fmt.Sprintf("%d protons and %d neutrons. ", n.Z, n.N)
+	t := tr("{0} protons and {1} neutrons.", n.Z, n.N) + " "
 	if n.HL == INF {
-		t += "Stable"
 		if n.HasAb {
-			t += fmt.Sprintf(", making up %s%% of natural %s", prec(n.Ab, 6), lower(NAME[n.Z]))
+			t += tr("Stable, making up {0}% of natural {1}.", prec(n.Ab, 6), lower(NAME[n.Z]))
+		} else {
+			t += tr("Stable.")
 		}
 	} else {
 		m := n.Modes[0].M
-		t += "Half-life " + hlS(n, false) + "; decays mainly by " + ML[m]
 		if d := dau(n, m); d != nil {
-			t += " to " + nm(d)
+			t += tr("Half-life {0}; decays mainly by {1} to {2}.", hlS(n, false), ML[m], nm(d))
+		} else {
+			t += tr("Half-life {0}; decays mainly by {1}.", hlS(n, false), ML[m])
 		}
 	}
-	t += "."
 	if contains(MAGIC, n.Z) && contains(MAGIC, n.N) {
-		t += " Doubly magic."
+		t += " " + tr("Doubly magic.")
 	}
-	t += " The square's colour shows its main decay mode."
+	t += " " + tr("The square's color shows its main decay mode.")
 	return [2]string{nm(n) + " (" + NAME[n.Z] + ")", t}
 }
 
@@ -123,15 +124,15 @@ func (a *App) figChart(c Canvas, ox, oy, w int) int {
 	f.arrow(X(127)+cs*0.25, Y(81)+cs*0.25, X(126)+cs*0.78, Y(82)+cs*0.78, arrowC(a.MC["B-"]), 3, false, "barrow")
 	R := right + 6
 	fl := f.font(12, 400)
-	f.text(R+6, yr-8, "magic Z", a.T.Mute, fl, false)
+	f.text(R+6, yr-8, tr("magic Z"), a.T.Mute, fl, false)
 	f.hot(R-2, yr-24, 70, 22, "magic")
 	c.Line(f.X(R), f.Y(yr+4), f.X(R), f.Y(yr+cs-4), lc, maxi(1, f.S(2)), false)
-	f.text(R+6, yr+cs/2+5, "isotopes", a.T.Ink, fl, false)
+	f.text(R+6, yr+cs/2+5, tr("isotopes"), a.T.Ink, fl, false)
 	f.hot(R-2, yr, 70, cs, "iso")
 	c.Line(f.X(xc+4), f.Y(bot+12), f.X(xc+cs-4), f.Y(bot+12), lc, maxi(1, f.S(2)), false)
-	f.text(xc+cs/2, bot+32, "isotones", a.T.Ink, fl, true)
+	f.text(xc+cs/2, bot+32, tr("isotones"), a.T.Ink, fl, true)
 	f.hot(xc, bot+16, cs, 22, "isot")
-	f.text(L+cs*1.2, bot+32, "N (neutrons) →", a.T.Ink, fl, true)
+	f.text(L+cs*1.2, bot+32, tr("N (neutrons) →"), a.T.Ink, fl, true)
 	f.hot(L, bot+16, cs*2.4, 22, "n")
 	f.text(4, Tp+float64(rows)*cs/2, "Z ↑", a.T.Ink, fl, false)
 	f.hot(0, Tp+float64(rows)*cs/2-20, 34, 30, "z")
@@ -183,11 +184,11 @@ func (a *App) figCard(c Canvas, ox, oy, w int) int {
 				k = "c-model"
 			case i == 0 && n.HL != INF:
 				k = "c-hl"
-			case t == "Stable" || (n.HL == INF):
+			case t == tr("Stable") || (n.HL == INF):
 				k = "c-stable"
 			case len(t) > 0 && (t[0] >= '0' && t[0] <= '9'):
 				k = "c-ab"
-			case len(t) >= 2 && (t[:2] == "γ" || t == "no γ"):
+			case (len(t) >= 2 && t[:2] == "γ") || t == tr("no γ"):
 				k = "c-g"
 			default:
 				k = "c-dec"
@@ -299,15 +300,15 @@ func (a *App) paintHelp(c Canvas, x0, y, cw int) int {
 	for ; i < len(HELP) && HELP[i].K != "h3"; i++ {
 		b := HELP[i]
 		if b.K == "h2" {
-			c.Text(x0, y, b.A, a.Head, a.font(30, 700))
+			c.Text(x0, y, untag(tr(b.A)), a.Head, a.font(30, 700))
 			y += a.d(50)
 		} else {
-			y = a.para(c, x0, y, tw, b.A, fb, a.T.Ink) + a.d(10)
+			y = a.para(c, x0, y, tw, untag(tr(b.A)), fb, a.T.Ink) + a.d(10)
 		}
 	}
 	// pictures
-	y = a.section(c, x0, y, cw, "Click to explore", 22)
-	y = a.para(c, x0, y, cw, "Click any square, arrow, label or line in these pictures to see what it is.", a.font(14, 400), a.T.Mute) + a.d(8)
+	y = a.section(c, x0, y, cw, tr("Click to explore"), 22)
+	y = a.para(c, x0, y, cw, tr("Click any square, arrow, label or line in these pictures to see what it is."), a.font(14, 400), a.T.Mute) + a.d(8)
 	cols := 3
 	if cw < a.d(980) {
 		cols = 1
@@ -317,7 +318,7 @@ func (a *App) paintHelp(c Canvas, x0, y, cw int) int {
 	if cols == 1 {
 		fw = mini(cw, a.d(560))
 	}
-	titles := []string{"A piece of the chart", "Anatomy of a card (zoomed-in view)", "Reading a decay chain"}
+	titles := []string{tr("A piece of the chart"), tr("Anatomy of a card (zoomed-in view)"), tr("Reading a decay chain")}
 	draws := []func(Canvas, int, int, int) int{a.figChart, a.figCard, a.figChain}
 	rowY := y
 	maxY := y
@@ -341,13 +342,14 @@ func (a *App) paintHelp(c Canvas, x0, y, cw int) int {
 	// explanation box
 	var ex [2]string
 	if a.fig == "" {
-		ex = [2]string{"Click something above", "to see what it means."}
+		ex = [2]string{tr("Click something above"), tr("to see what it means.")}
 	} else if len(a.fig) > 2 && a.fig[:2] == "n:" {
 		var z, n int
 		fmt.Sscanf(a.fig[2:], "%d-%d", &z, &n)
 		ex = nucNote(G[z][n])
 	} else {
 		ex = HK[a.fig]
+		ex = [2]string{tr(ex[0]), tr(ex[1])}
 	}
 	inner := cw - a.d(32)
 	eh := a.d(20) + a.d(26) + a.paraH(c, ex[1], fb, inner) + a.d(6)
@@ -385,25 +387,25 @@ func (a *App) paintHelp(c Canvas, x0, y, cw int) int {
 		switch b.K {
 		case "h3":
 			y += a.d(20)
-			y = a.section(c, x0, y, cw, b.A, 22) + a.d(4)
+			y = a.section(c, x0, y, cw, untag(tr(b.A)), 22) + a.d(4)
 		case "h4":
 			y += a.d(6)
-			c.Text(x0, y, b.A, a.Head, a.font(17, 700))
+			c.Text(x0, y, untag(tr(b.A)), a.Head, a.font(17, 700))
 			y += a.d(28)
 		case "p":
-			y = a.para(c, x0, y, tw, b.A, fb, a.T.Ink) + a.d(10)
+			y = a.para(c, x0, y, tw, untag(tr(b.A)), fb, a.T.Ink) + a.d(10)
 		case "dt":
 			ft := a.font(16, 600)
 			if termW > 0 {
-				y1 := a.para(c, x0, y, termW-a.d(16), b.A, ft, a.T.Ink)
-				y2 := a.para(c, x0+termW, y, tw-termW, b.B, fb, a.T.Ink)
+				y1 := a.para(c, x0, y, termW-a.d(16), untag(tr(b.A)), ft, a.T.Ink)
+				y2 := a.para(c, x0+termW, y, tw-termW, untag(tr(b.B)), fb, a.T.Ink)
 				y = maxi(y1, y2) + a.d(10)
 			} else {
-				y = a.para(c, x0, y, tw, b.A, ft, a.T.Ink)
-				y = a.para(c, x0, y, tw, b.B, fb, a.T.Ink) + a.d(10)
+				y = a.para(c, x0, y, tw, untag(tr(b.A)), ft, a.T.Ink)
+				y = a.para(c, x0, y, tw, untag(tr(b.B)), fb, a.T.Ink) + a.d(10)
 			}
 		case "shield":
-			shields = append(shields, b.A)
+			shields = append(shields, untag(tr(b.A)))
 		}
 	}
 	flush()

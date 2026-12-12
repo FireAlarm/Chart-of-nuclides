@@ -38,8 +38,8 @@ type Nuc struct {
 
 	p      *Phys
 	cOK    bool
-	c, t   uint32 // chart colour, text colour on it
-	cc, ct uint32 // chain colour (decay mode / half-life)
+	c, t   uint32 // chart color, text color on it
+	cc, ct uint32 // chain color (decay mode / half-life)
 	cl     []string
 	vt     *string
 	h1     string
@@ -394,7 +394,7 @@ func prec(v float64, p int) string {
 
 func fmtHL(t float64, short bool) string {
 	if math.IsInf(t, 1) {
-		return "Stable"
+		return tr("Stable")
 	}
 	p := 4
 	dec := 2
@@ -454,43 +454,43 @@ func pct(f float64) string {
 
 func nm(n *Nuc) string {
 	if n.Z == 0 {
-		return "Neutron"
+		return tr("Neutron")
 	}
 	return fmt.Sprintf("%s-%d", SYM[n.Z], n.A)
 }
 
 func rel(t float64) string {
 	if math.IsInf(t, 1) {
-		return "never happens"
+		return tr("never happens")
 	}
 	y := t / YR
 	switch {
 	case y > 1.38e10:
-		return "takes longer than the age of the universe"
+		return tr("takes longer than the age of the universe")
 	case y > 1e9:
-		return "takes about as long as the Earth has existed"
+		return tr("takes about as long as the Earth has existed")
 	case y > 3e5:
-		return "takes longer than modern humans have existed"
+		return tr("takes longer than modern humans have existed")
 	case y > 5000:
-		return "takes longer than recorded history"
+		return tr("takes longer than recorded history")
 	case y > 80:
-		return "outlasts a human lifetime"
+		return tr("outlasts a human lifetime")
 	case y >= 1:
-		return "plays out over years"
+		return tr("plays out over years")
 	case t >= 7*86400:
-		return "plays out over weeks to months"
+		return tr("plays out over weeks to months")
 	case t >= 86400:
-		return "plays out over days"
+		return tr("plays out over days")
 	case t >= 3600:
-		return "plays out over hours"
+		return tr("plays out over hours")
 	case t >= 60:
-		return "is over in minutes"
+		return tr("is over in minutes")
 	case t >= 1:
-		return "is over in seconds"
+		return tr("is over in seconds")
 	case t >= 1e-3:
-		return "is over in a fraction of a second"
+		return tr("is over in a fraction of a second")
 	}
-	return "happens almost instantly"
+	return tr("happens almost instantly")
 }
 
 func fmtE(m float64) string {
@@ -543,40 +543,40 @@ func emis(n *Nuc) ([]Emit, string) {
 	r := rad(n)
 	var out []Emit
 	if hasMode(n, "A") {
-		t := "alpha particles (helium-4 nuclei)"
+		t := tr("alpha particles (helium-4 nuclei)")
 		if r != nil && len(r.A) > 0 {
-			t += " at " + joinF(r.A, func(e float64) string { return strconv.FormatFloat(e, 'f', 2, 64) + " MeV" })
+			t = tr("alpha particles (helium-4 nuclei) at {0}", joinF(r.A, func(e float64) string { return strconv.FormatFloat(e, 'f', 2, 64) + " MeV" }))
 		}
 		out = append(out, Emit{"α", "A", t})
 	}
 	if hasMode(n, "B-") || hasMode(n, "B-N") || hasMode(n, "2B-") {
-		t := "electrons plus antineutrinos"
+		t := tr("electrons plus antineutrinos")
 		if r != nil && len(r.B) > 0 {
-			t = "electrons with energies up to " + fmtE(r.B[0]) + ", plus antineutrinos"
+			t = tr("electrons with energies up to {0}, plus antineutrinos", fmtE(r.B[0]))
 		}
 		out = append(out, Emit{"β⁻", "B-", t})
 	}
 	if hasMode(n, "EC") || hasMode(n, "2EC") {
 		if r != nil && len(r.P) > 0 {
-			out = append(out, Emit{"β⁺", "EC", "positrons up to " + fmtE(r.P[0]) + "; each one annihilates into two 511 keV photons"})
+			out = append(out, Emit{"β⁺", "EC", tr("positrons up to {0}; each one annihilates into two 511 keV photons", fmtE(r.P[0]))})
 		} else {
-			out = append(out, Emit{"EC/β⁺", "EC", "electron capture (X-rays and a neutrino) and/or positrons"})
+			out = append(out, Emit{"EC/β⁺", "EC", tr("electron capture (X-rays and a neutrino) and/or positrons")})
 		}
 	}
 	if hasMode(n, "SF") {
-		out = append(out, Emit{"fission", "SF", "two fission fragments, prompt neutrons and gamma rays"})
+		out = append(out, Emit{tr("fission"), "SF", tr("two fission fragments, prompt neutrons and gamma rays")})
 	}
 	if hasMode(n, "B-N") || hasMode(n, "N") {
-		out = append(out, Emit{"n", "N", "free neutrons"})
+		out = append(out, Emit{"n", "N", tr("free neutrons")})
 	}
 	if hasMode(n, "P") {
-		out = append(out, Emit{"p", "P", "free protons"})
+		out = append(out, Emit{"p", "P", tr("free protons")})
 	}
 	var gl []string
 	if r != nil {
 		for _, g := range r.G {
 			if g[0] != 511 {
-				gl = append(gl, fmt.Sprintf("%s keV (%s%% of decays)", prec(g[0], 6), prec(g[1], 4)))
+				gl = append(gl, tr("{0} keV ({1}% of decays)", prec(g[0], 6), prec(g[1], 4)))
 			}
 		}
 	}
@@ -585,19 +585,18 @@ func emis(n *Nuc) ([]Emit, string) {
 	case len(gl) > 0:
 		g = strings.Join(gl, ", ")
 	case r != nil && len(r.G) > 0:
-		g = "only the 511 keV annihilation photons"
+		g = tr("only the 511 keV annihilation photons")
 	case r != nil && r.X:
-		w := "X-ray"
+		g = tr("none significant: essentially a pure X-ray emitter")
 		if hasMode(n, "A") {
-			w = "alpha"
+			g = tr("none significant: essentially a pure alpha emitter")
 		} else if hasMode(n, "B-") {
-			w = "beta"
+			g = tr("none significant: essentially a pure beta emitter")
 		}
-		g = "none significant: essentially a pure " + w + " emitter"
 	case n.Model:
-		g = "possible; no data in this chart"
+		g = tr("possible; no data in this chart")
 	default:
-		g = "likely, if the daughter is left excited (line data not included for this nuclide)"
+		g = tr("likely, if the daughter is left excited (line data not included for this nuclide)")
 	}
 	return out, g
 }
@@ -629,7 +628,7 @@ func relShort(n *Nuc) string {
 				p = append(p, "EC/β⁺")
 			}
 		case "SF":
-			p = append(p, "fission")
+			p = append(p, tr("fission"))
 		}
 	}
 	if r != nil {
@@ -641,7 +640,7 @@ func relShort(n *Nuc) string {
 			}
 		}
 		if r.X {
-			p = append(p, "no strong γ")
+			p = append(p, tr("no strong γ"))
 		}
 	}
 	return strings.Join(p, " · ")
@@ -658,7 +657,7 @@ func cardLines(n *Nuc) []string {
 		q = "?"
 	}
 	if n.HL == INF {
-		L = append(L, "Stable")
+		L = append(L, tr("Stable"))
 		if n.HasAb {
 			L = append(L, prec(n.Ab, 6)+"%")
 		}
@@ -708,10 +707,10 @@ func cardLines(n *Nuc) []string {
 			if len(e) > 0 {
 				L = append(L, "γ "+strings.Join(e, ", "))
 			} else {
-				L = append(L, "γ 511 (annih.)")
+				L = append(L, tr("γ 511 (annih.)"))
 			}
 		} else if r != nil && r.X {
-			L = append(L, "no γ")
+			L = append(L, tr("no γ"))
 		} else if !n.Model {
 			L = append(L, "γ ?")
 		}
@@ -843,7 +842,7 @@ func branchText(d *Nuc, ms map[int]int) string {
 	}
 	out := strings.Join(s, " → ")
 	if _, on := ms[kn(c)]; on {
-		out += " (rejoins the main path)"
+		out += " " + tr("(rejoins the main path)")
 	}
 	return out
 }
@@ -915,7 +914,7 @@ func parseQuery(q string) *Nuc {
 	q = strings.ToLower(strings.ReplaceAll(strings.TrimSpace(q), " ", ""))
 	q = strings.ReplaceAll(q, "-", "")
 	i := 0
-	for i < len(q) && q[i] >= 'a' && q[i] <= 'z' {
+	for i < len(q) && (q[i] < '0' || q[i] > '9') {
 		i++
 	}
 	var el, num string
@@ -932,7 +931,7 @@ func parseQuery(q string) *Nuc {
 	if err != nil || el == "" {
 		return nil
 	}
-	alias := map[string]int{"aluminum": 13, "cesium": 55, "sulphur": 16}
+	alias := map[string]int{"aluminium": 13, "caesium": 55, "sulphur": 16}
 	z, ok := alias[el]
 	if !ok {
 		z = -1
@@ -943,8 +942,15 @@ func parseQuery(q string) *Nuc {
 		}
 		if z < 0 {
 			for k, s := range NAME {
-				if strings.ToLower(s) == el {
+				if strings.ToLower(strings.ReplaceAll(s, " ", "")) == el {
 					z = k
+				}
+			}
+			if z < 0 {
+				for k, s := range NAME_EN {
+					if strings.ToLower(s) == el {
+						z = k
+					}
 				}
 			}
 		}

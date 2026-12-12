@@ -90,7 +90,7 @@ type Pal struct {
 
 var PALS = []Pal{
 	{"classic", "Classic", map[string]uint32{"B-": 0x3d85d6, "EC": 0xe65c78, "A": 0xf4c20d, "SF": 0x36a852, "P": 0xf08a24, "N": 0x9466d6, "2B-": 0x93c0ef, "2EC": 0xf3a6b6, "IT": 0xcccccc}},
-	{"cb", "Colour-blind safe", map[string]uint32{"B-": 0x0072b2, "EC": 0xd55e00, "A": 0xf0e442, "SF": 0x009e73, "P": 0xe69f00, "N": 0xcc79a7, "2B-": 0x56b4e9, "2EC": 0xf2b48c, "IT": 0xbbbbbb}},
+	{"cb", "Color-blind safe", map[string]uint32{"B-": 0x0072b2, "EC": 0xd55e00, "A": 0xf0e442, "SF": 0x009e73, "P": 0xe69f00, "N": 0xcc79a7, "2B-": 0x56b4e9, "2EC": 0xf2b48c, "IT": 0xbbbbbb}},
 	{"pastel", "Pastel", map[string]uint32{"B-": 0x8db8e8, "EC": 0xf2a5b4, "A": 0xf7e08a, "SF": 0x9fd8a8, "P": 0xf7c08e, "N": 0xc3a8ea, "2B-": 0xc4dcf5, "2EC": 0xf8cfd8, "IT": 0xdddddd}},
 	{"vivid", "Vivid", map[string]uint32{"B-": 0x0057ff, "EC": 0xff1f5a, "A": 0xffd000, "SF": 0x00b34a, "P": 0xff7a00, "N": 0x8a2be2, "2B-": 0x66a3ff, "2EC": 0xff8fab, "IT": 0xcccccc}},
 }
@@ -160,11 +160,12 @@ type Settings struct {
 	Simple bool     `json:"simple"`
 	Nav    string   `json:"nav"`
 	Flt    string   `json:"flt"`
+	Lang   string   `json:"lang"`
 	Favs   []string `json:"favs"`
 	Recent []string `json:"recent"`
 }
 
-var DEFS = Settings{"night", "classic", "viridis", "mode", "none", true, true, true, true, "eng", "theme", "theme", "cat", false, "tabs", "all", nil, nil}
+var DEFS = Settings{"night", "classic", "viridis", "mode", "none", true, true, true, true, "eng", "theme", "theme", "cat", false, "tabs", "all", "auto", nil, nil}
 
 func cfgPath() string {
 	d, err := os.UserConfigDir()
@@ -194,7 +195,7 @@ func saveSettings(s Settings) {
 	_ = os.WriteFile(p, b, 0o644)
 }
 
-/* ---------- colour helpers ---------- */
+/* ---------- color helpers ---------- */
 
 func rgb(c uint32) (float64, float64, float64) {
 	return float64(c >> 16 & 255), float64(c >> 8 & 255), float64(c & 255)

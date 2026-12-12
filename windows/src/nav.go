@@ -42,9 +42,9 @@ func fromKey(k string) *Nuc {
 }
 
 func (a *App) copyText(n *Nuc) string {
-	l := []string{nm(n) + " (" + NAME[n.Z] + ")", fmt.Sprintf("Z = %d, N = %d, A = %d", n.Z, n.N, n.A), "Half-life: " + hlS(n, false)}
+	l := []string{nm(n) + " (" + NAME[n.Z] + ")", fmt.Sprintf("Z = %d, N = %d, A = %d", n.Z, n.N, n.A), tr("Half-life: {0}", hlS(n, false))}
 	for _, m := range n.Modes {
-		s := "Decay: " + ML[m.M] + " " + pct(m.F)
+		s := tr("Decay:") + " " + ML[m.M] + " " + pct(m.F)
 		if d := dau(n, m.M); d != nil && m.M != "SF" {
 			s += " → " + nm(d)
 		}
@@ -71,10 +71,10 @@ func (a *App) paintDrawer(c Canvas) {
 	hh := a.tb()
 	c.Fill(0, 0, w, hh, a.T.Band)
 	ft := a.font(18, 700)
-	c.Text(a.d(18), (hh-ft.Px)/2, "Chart of nuclides", a.T.BandInk, ft)
+	c.Text(a.d(18), (hh-ft.Px)/2, tr("Chart of nuclides"), a.T.BandInk, ft)
 	f := a.font(17, 600)
 	y := hh
-	items := append(append([]string{}, TABNAMES...), "Simple view")
+	items := append(append([]string{}, TABNAMES...), tr("Simple view"))
 	for i, l := range items {
 		i := i
 		ih := a.d(48)
@@ -112,19 +112,19 @@ func (a *App) paintDrawer(c Canvas) {
 			x += cw + a.d(6)
 		}
 		if !any {
-			c.Text(a.d(18), y+a.d(6), "None yet", a.T.Mute, a.font(14, 400))
+			c.Text(a.d(18), y+a.d(6), tr("None yet"), a.T.Mute, a.font(14, 400))
 		}
 		y += a.d(42)
 	}
-	chips("Saved", a.S.Favs)
-	chips("Recent", a.S.Recent)
+	chips(tr("Saved"), a.S.Favs)
+	chips(tr("Recent"), a.S.Recent)
 	y += a.d(4)
 	c.Line(0, y, w, y, a.T.Line, 1, false)
 	ih := a.d(48)
-	c.Text(a.d(20), y+(ih-f.Px)/2, "Settings…", a.T.Ink, f)
+	c.Text(a.d(20), y+(ih-f.Px)/2, tr("Settings…"), a.T.Ink, f)
 	a.addHit(0, y, w, ih, func() {
 		a.drawer = false
 		m := a.Menus()
-		a.popup, a.popX, a.popY = append(append([]MenuItem{}, m[2].Sub...), MenuItem{Sep: true}, MenuItem{Label: "View options", Sub: m[1].Sub}), a.d(20), y+ih
+		a.popup, a.popX, a.popY = append(append([]MenuItem{}, m[2].Sub...), MenuItem{Sep: true}, MenuItem{Label: tr("View options"), Sub: m[1].Sub}, MenuItem{Label: tr("Language"), Sub: m[3].Sub}), a.d(20), y+ih
 	})
 }

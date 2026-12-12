@@ -6,6 +6,10 @@ Double-click ChartOfNuclides.exe to run it. It is a single file: the icon
 and the Windows manifest (modern controls, sharp text on high-DPI screens)
 are built into it.
 
+Languages: the Language menu has 14 languages. Automatic follows your
+Windows language. The translations were made with the help of AI and
+may contain mistakes.
+
 Windows may show a SmartScreen warning the first time, because the exe is
 not code-signed. Choose "More info" > "Run anyway", or build it yourself
 from the source (see below).
@@ -92,7 +96,11 @@ SOURCE CODE (folder src, Go language, no third-party libraries)
                path), gamma line finder, chart filters
   nav.go       side menu, saved/recent lists, copy text
   helpdata.go  Help text
-  rsrc_windows_amd64.syso  Windows resources linked into the exe: the
+  i18n.go      translations: Language menu, lookup of the lang\ files
+  lang\        one translation file per language (the same files as
+               web\lang); built into the exe
+  rsrc_windows_amd64.syso
+               Windows resources linked into the exe: the
                radiation-symbol icon and the application manifest
   win.go       Windows layer: window, menus, search box, mouse/keyboard,
                and the GDI implementation of Canvas (pure Win32 calls)

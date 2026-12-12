@@ -241,26 +241,26 @@ func (a *App) unitBtn(c Canvas, x, y int, label string, items []MenuItem) int {
 }
 
 func (a *App) paintTools(c Canvas, x0, y, cw int) int {
-	c.Text(x0, y, "Tools", a.Head, a.font(30, 700))
+	c.Text(x0, y, tr("Tools"), a.Head, a.font(30, 700))
 	y += a.d(54)
 	// ---- decay calculator
 	top := y
 	c.Fill(x0, y, cw, a.d(3), a.T.Ink)
 	ix, iw := x0+a.d(16), cw-a.d(32)
 	y += a.d(16)
-	c.Text(ix, y, "Decay calculator", a.Head, a.font(22, 700))
+	c.Text(ix, y, tr("Decay calculator"), a.Head, a.font(22, 700))
 	y += a.d(34)
-	y = a.para(c, ix, y, iw, "Start with an amount of any radionuclide and see what is left after a given time, including every daughter on its main decay path.", a.font(14, 400), a.T.Mute) + a.d(6)
+	y = a.para(c, ix, y, iw, tr("Start with an amount of any radionuclide and see what is left after a given time, including every daughter on its main decay path."), a.font(14, 400), a.T.Mute) + a.d(6)
 	fx := ix
-	a.field(c, FNuc, fx, y, a.d(170), "Nuclide")
+	a.field(c, FNuc, fx, y, a.d(170), tr("Nuclide"))
 	fx += a.d(184)
-	a.field(c, FAmt, fx, y, a.d(110), "Amount")
+	a.field(c, FAmt, fx, y, a.d(110), tr("Amount"))
 	var au []MenuItem
 	for i, u := range AUN {
 		au = append(au, MenuItem{Label: u, ID: 3000 + i, Checked: a.cU == u})
 	}
 	fx += a.d(116) + a.unitBtn(c, fx+a.d(116), y+a.d(20)-1, a.cU, au) + a.d(18)
-	a.field(c, FTime, fx, y, a.d(100), "Time elapsed")
+	a.field(c, FTime, fx, y, a.d(100), tr("Time elapsed"))
 	var tu []MenuItem
 	for i, u := range TUN {
 		tu = append(tu, MenuItem{Label: u, ID: 3100 + i, Checked: a.tU == u})
@@ -268,10 +268,10 @@ func (a *App) paintTools(c Canvas, x0, y, cw int) int {
 	fx += a.d(106) + a.unitBtn(c, fx+a.d(106), y+a.d(20)-1, a.tU, tu) + a.d(18)
 	if a.sel != nil && fx+a.d(180) < ix+iw {
 		s := a.sel
-		a.button(c, fx, y+a.d(20)-1, "Use selected nuclide", false, false, func() { a.Fields[FNuc].Text, a.Fields[FNuc].Dirty = nm(s), true })
+		a.button(c, fx, y+a.d(20)-1, tr("Use selected nuclide"), false, false, func() { a.Fields[FNuc].Text, a.Fields[FNuc].Dirty = nm(s), true })
 	}
 	y += a.d(64)
-	a.field(c, FDist, ix, y, a.d(120), "Distance for dose rate (m)")
+	a.field(c, FDist, ix, y, a.d(120), tr("Distance for dose rate (m)"))
 	y += a.d(64)
 	y = a.paintCalc(c, ix, y, iw) + a.d(10)
 	c.Frame(x0, top, cw, y-top, a.T.Line, 1)
@@ -280,17 +280,17 @@ func (a *App) paintTools(c Canvas, x0, y, cw int) int {
 	top = y
 	c.Fill(x0, y, cw, a.d(3), a.T.Ink)
 	y += a.d(16)
-	c.Text(ix, y, "Gamma line finder", a.Head, a.font(22, 700))
+	c.Text(ix, y, tr("Gamma line finder"), a.Head, a.font(22, 700))
 	y += a.d(34)
-	y = a.para(c, ix, y, iw, "Enter a gamma-ray energy from a detector spectrum to see which nuclides give off a line there.", a.font(14, 400), a.T.Mute) + a.d(6)
-	a.field(c, FGam, ix, y, a.d(140), "Energy (keV)")
+	y = a.para(c, ix, y, iw, tr("Enter a gamma-ray energy from a detector spectrum to see which nuclides give off a line there."), a.font(14, 400), a.T.Mute) + a.d(6)
+	a.field(c, FGam, ix, y, a.d(140), tr("Energy (keV)"))
 	var tl []MenuItem
 	for i, t := range TOLS {
 		tl = append(tl, MenuItem{Label: "± " + prec(t, 3) + " keV", ID: 3200 + i, Checked: a.gTol == t})
 	}
 	bx := ix + a.d(150)
 	bx += a.unitBtn(c, bx, y+a.d(20)-1, "± "+prec(a.gTol, 3)+" keV", tl) + a.d(16)
-	for _, q := range [][2]string{{"662", "Cs-137"}, {"1332", "Co-60"}, {"1461", "K-40"}, {"609", "radon daughters"}, {"2614", "thorium series"}, {"364", "I-131"}} {
+	for _, q := range [][2]string{{"662", "Cs-137"}, {"1332", "Co-60"}, {"1461", "K-40"}, {"609", tr("radon daughters")}, {"2614", tr("thorium series")}, {"364", "I-131"}} {
 		qq := q[0]
 		lb := q[0] + " (" + q[1] + ")"
 		if bx+c.TW(lb, a.font(14, 600))+a.d(26) > ix+iw {
@@ -310,7 +310,7 @@ func (a *App) paintCalc(c Canvas, x, y, w int) int {
 	f := a.font(15, 400)
 	n := parseQuery(a.Fields[FNuc].Text)
 	if n == nil {
-		return a.para(c, x, y, w, "Type a nuclide such as Co-60, Cs-137 or U-238.", f, a.T.Mute)
+		return a.para(c, x, y, w, tr("Type a nuclide such as Co-60, Cs-137 or U-238."), f, a.T.Mute)
 	}
 	v := atof(a.Fields[FAmt].Text)
 	tu := 1.0
@@ -321,11 +321,11 @@ func (a *App) paintCalc(c Canvas, x, y, w int) int {
 	}
 	t := atof(a.Fields[FTime].Text) * tu
 	if !(v > 0) || !(t > 0) {
-		return a.para(c, x, y, w, "Enter an amount and a time above zero.", f, a.T.Mute)
+		return a.para(c, x, y, w, tr("Enter an amount and a time above zero."), f, a.T.Mute)
 	}
 	N0 := toAtoms(n, v, a.cU)
 	if math.IsNaN(N0) {
-		return a.para(c, x, y, w, "A stable nuclide has no activity, so give the amount as a mass or a number of atoms.", f, a.T.Mute)
+		return a.para(c, x, y, w, tr("A stable nuclide has no activity, so give the amount as a mass or a number of atoms."), f, a.T.Mute)
 	}
 	R := chainCalc(n, N0, t)
 	last := R.Out[len(R.Out)-1]
@@ -343,16 +343,16 @@ func (a *App) paintCalc(c Canvas, x, y, w int) int {
 	}
 	hn := ""
 	if !math.IsInf(n.HL, 1) {
-		hn = " (" + sci(t/n.HL) + " half-lives)"
+		hn = " " + tr("({0} half-lives)", sci(t/n.HL))
 	}
-	y = a.para(c, x, y, w, fmt.Sprintf("After %s%s, %s%% of the %s is left. Total activity of the chain: %s.", fmtHL(t, false), hn, sci(last[0]/N0*100), nm(n), actStr(tot)), a.font(16, 600), a.T.Ink) + a.d(8)
+	y = a.para(c, x, y, w, untag(tr("After {0}{1}, {2} of the {3} is left.", fmtHL(t, false), hn, sci(last[0]/N0*100)+"%", nm(n))+" "+tr("Total activity of the chain: {0}.", actStr(tot))), a.font(16, 600), a.T.Ink) + a.d(8)
 	// table
 	c1, c2 := x, x+w*30/100
 	c3 := x + w*62/100
 	fh := a.font(13, 600)
-	c.Text(c1, y, "Nuclide", a.T.Mute, fh)
-	c.Text(c2, y, "Amount", a.T.Mute, fh)
-	c.Text(c3, y, "Activity", a.T.Mute, fh)
+	c.Text(c1, y, tr("Nuclide"), a.T.Mute, fh)
+	c.Text(c2, y, tr("Amount"), a.T.Mute, fh)
+	c.Text(c3, y, tr("Activity"), a.T.Mute, fh)
 	y += a.d(22)
 	c.Fill(x, y, w, a.d(2), a.T.Ink)
 	y += a.d(8)
@@ -362,7 +362,7 @@ func (a *App) paintCalc(c Canvas, x, y, w int) int {
 		c.Text(c1, y, nm(r.m), a.T.Ink, fb)
 		c.Text(c1, y+a.d(20), hlS(r.m, true), a.T.Mute, fm)
 		c.Text(c2, y, massStr(r.N*float64(r.m.A)/NAv), a.T.Ink, f)
-		c.Text(c2, y+a.d(20), sci(r.N)+" atoms", a.T.Mute, fm)
+		c.Text(c2, y+a.d(20), tr("{0} atoms", sci(r.N)), a.T.Mute, fm)
 		if r.A > 0 {
 			p := strings.SplitN(actStr(r.A), " · ", 2)
 			c.Text(c3, y, p[0], a.T.Ink, f)
@@ -380,15 +380,15 @@ func (a *App) paintCalc(c Canvas, x, y, w int) int {
 		}
 		return
 	}()) + a.d(10)
-	y = a.section(c, x, y, w, "Activity over time", 18)
+	y = a.section(c, x, y, w, tr("Activity over time"), 18)
 	y = a.calcChart(c, x, y, w, R) + a.d(10)
 	if !math.IsInf(n.HL, 1) {
-		y = a.para(c, x, y, w, fmt.Sprintf("Rules of thumb for %s: 50%% left after %s, 10%% after %s, 1%% after %s, 0.1%% after %s. Specific activity %s per gram.", nm(n), hlS(n, false), fmtHL(n.HL*3.32, false), fmtHL(n.HL*6.64, false), fmtHL(n.HL*9.97, false), actStr(lam(n)*NAv/float64(n.A))), a.font(14, 400), a.T.Mute) + a.d(4)
+		y = a.para(c, x, y, w, tr("Rules of thumb for {0}: 50% left after {1}, 10% after {2}, 1% after {3}, 0.1% after {4}.", nm(n), hlS(n, false), fmtHL(n.HL*3.32, false), fmtHL(n.HL*6.64, false), fmtHL(n.HL*9.97, false))+" "+tr("Specific activity {0} per gram.", actStr(lam(n)*NAv/float64(n.A))), a.font(14, 400), a.T.Mute) + a.d(4)
 	}
-	note := "Follows the main decay path only (side branches are ignored) and uses the mass number as the atomic mass."
+	note := tr("Follows the main decay path only (side branches are ignored) and uses the mass number as the atomic mass.")
 	for _, m := range R.MP {
 		if m.Model {
-			note += " Some members are model estimates."
+			note += " " + tr("Some members are model estimates.")
 			break
 		}
 	}
@@ -492,7 +492,7 @@ func (a *App) paintGamma(c Canvas, x, y, w int) int {
 	}
 	f := a.font(15, 400)
 	if math.Abs(e-511) <= a.gTol {
-		y = a.para(c, x, y, w, "511 keV is the annihilation line given off by every β⁺ (positron) emitter, such as F-18, Na-22 or Ga-68.", a.font(14, 400), a.T.Mute) + a.d(6)
+		y = a.para(c, x, y, w, tr("511 keV is the annihilation line given off by every β⁺ (positron) emitter, such as F-18, Na-22 or Ga-68."), a.font(14, 400), a.T.Mute) + a.d(6)
 	}
 	var hits []gline
 	for _, g := range GLINES {
@@ -508,13 +508,13 @@ func (a *App) paintGamma(c Canvas, x, y, w int) int {
 		return hits[i].I > hits[j].I
 	})
 	if len(hits) == 0 {
-		return a.para(c, x, y, w, fmt.Sprintf("No listed line within ±%s keV. This app lists the main lines of about 100 nuclides only; try a wider tolerance.", prec(a.gTol, 3)), f, a.T.Ink)
+		return a.para(c, x, y, w, tr("No listed line within ±{0} keV. This app lists the main lines of {1} nuclides only; try a wider tolerance.", prec(a.gTol, 3), gammaCount()), f, a.T.Ink)
 	}
 	c1, c2, c3 := x, x+w*40/100, x+w*70/100
 	fh := a.font(13, 600)
-	c.Text(c1, y, "Line", a.T.Mute, fh)
-	c.Text(c2, y, "Nuclide", a.T.Mute, fh)
-	c.Text(c3, y, "Half-life", a.T.Mute, fh)
+	c.Text(c1, y, tr("Line"), a.T.Mute, fh)
+	c.Text(c2, y, tr("Nuclide"), a.T.Mute, fh)
+	c.Text(c3, y, tr("Half-life"), a.T.Mute, fh)
 	y += a.d(22)
 	c.Fill(x, y, w, a.d(2), a.T.Ink)
 	y += a.d(8)
@@ -527,7 +527,7 @@ func (a *App) paintGamma(c Canvas, x, y, w int) int {
 		if d < 0 {
 			sg = ""
 		}
-		c.Text(c1, y+a.d(20), fmt.Sprintf("%s%% of decays · Δ %s%.1f", prec(g.I, 4), sg, d), a.T.Mute, fm)
+		c.Text(c1, y+a.d(20), tr("{0}% of decays", prec(g.I, 4))+fmt.Sprintf(" · Δ %s%.1f", sg, d), a.T.Mute, fm)
 		c.Text(c2, y, nm(g.N), a.T.Acc, fb)
 		c.Text(c3, y, hlS(g.N, true), a.T.Ink, f)
 		n := g.N
@@ -572,22 +572,22 @@ func (a *App) doseLine(c Canvas, x, y, w int, rows [][2]interface{}) int {
 		}
 	}
 	if s == 0 {
-		return a.para(c, x, y, w, "No gamma-line data for this chain in the app, so no dose-rate estimate.", a.font(13, 400), a.T.Mute)
+		return a.para(c, x, y, w, tr("No gamma-line data for this chain in the app, so no dose-rate estimate."), a.font(13, 400), a.T.Mute)
 	}
 	v := 0.146 * s / (d * d)
 	vs := sci(v) + " µSv/h"
 	if v >= 1000 {
 		vs = sci(v/1000) + " mSv/h"
 	}
-	y = a.para(c, x, y, w, "Gamma dose rate at "+prec(d, 4)+" m: about "+vs+".", a.font(16, 600), a.T.Ink) + a.d(2)
-	note := "Rough estimate (±30%) for an unshielded point source in air, using only the gamma lines listed in this app"
+	y = a.para(c, x, y, w, tr("Gamma dose rate at {0} m: about {1}.", prec(d, 4), vs), a.font(16, 600), a.T.Ink) + a.d(2)
+	note := tr("Rough estimate (±30%) for an unshielded point source in air, using only the gamma lines listed in this app.")
 	if len(miss) > 0 {
 		if len(miss) > 6 {
 			miss = append(miss[:6], "…")
 		}
-		note += "; " + strings.Join(miss, ", ") + " not counted"
+		note = tr("Rough estimate (±30%) for an unshielded point source in air, using only the gamma lines listed in this app; {0} not counted.", strings.Join(miss, ", "))
 	}
-	return a.para(c, x, y, w, note+". Doubling the distance cuts it to a quarter.", a.font(13, 400), a.T.Mute)
+	return a.para(c, x, y, w, note+" "+tr("Doubling the distance cuts it to a quarter."), a.font(13, 400), a.T.Mute)
 }
 
 /* ---------- nuclide finder ---------- */
@@ -753,37 +753,34 @@ func (a *App) paintFinder(c Canvas, x0, y, cw int) int {
 	c.Fill(x0, y, cw, a.d(3), a.T.Ink)
 	ix, iw := x0+a.d(16), cw-a.d(32)
 	y += a.d(16)
-	c.Text(ix, y, "Nuclide finder", a.Head, a.font(22, 700))
+	c.Text(ix, y, tr("Nuclide finder"), a.Head, a.font(22, 700))
 	y += a.d(34)
-	y = a.para(c, ix, y, iw, "List every nuclide that matches, for example all alpha emitters with half-lives between a day and a year. Click a row to open it. Leave a box empty for \"any\".", a.font(14, 400), a.T.Mute) + a.d(6)
+	y = a.para(c, ix, y, iw, tr("List every nuclide that matches, for example all alpha emitters with half-lives between a day and a year. Click a row to open it. Leave a box empty for \"any\"."), a.font(14, 400), a.T.Mute) + a.d(6)
 	fx := ix
-	a.field(c, FFel, fx, y, a.d(150), "Element")
+	a.field(c, FFel, fx, y, a.d(150), tr("Element"))
 	fx += a.d(164)
-	a.field(c, FH0, fx, y, a.d(80), "Half-life from")
+	a.field(c, FH0, fx, y, a.d(80), tr("Half-life from"))
 	fx += a.d(86) + a.unitBtn(c, fx+a.d(86), y+a.d(20)-1, a.fH0u, unitMenu(a.fH0u, 3300)) + a.d(18)
-	a.field(c, FH1, fx, y, a.d(80), "Half-life to")
+	a.field(c, FH1, fx, y, a.d(80), tr("Half-life to"))
 	fx += a.d(86) + a.unitBtn(c, fx+a.d(86), y+a.d(20)-1, a.fH1u, unitMenu(a.fH1u, 3400)) + a.d(18)
 	y += a.d(64)
 	bx := ix
-	bx += a.unitBtn(c, bx, y, "Decays by: "+optName(FMODES, a.fMode), optMenu(FMODES, a.fMode, 3500)) + a.d(8)
-	bx += a.unitBtn(c, bx, y, "Data: "+optName(FDATA, a.fData), optMenu(FDATA, a.fData, 3600)) + a.d(8)
-	a.unitBtn(c, bx, y, "Sort: "+optName(FSORT, a.fSort), optMenu(FSORT, a.fSort, 3700))
+	bx += a.unitBtn(c, bx, y, tr("Decays by")+": "+optName(FMODES, a.fMode), optMenu(FMODES, a.fMode, 3500)) + a.d(8)
+	bx += a.unitBtn(c, bx, y, tr("Data")+": "+optName(FDATA, a.fData), optMenu(FDATA, a.fData, 3600)) + a.d(8)
+	a.unitBtn(c, bx, y, tr("Sort by")+": "+optName(FSORT, a.fSort), optMenu(FSORT, a.fSort, 3700))
 	y += a.d(46)
 	rows, ok := a.finderRows()
 	if !ok {
-		y = a.para(c, ix, y, iw, "Element not recognised. Use a symbol (U), a name (uranium) or an atomic number (92).", a.font(14, 400), a.T.Mute)
+		y = a.para(c, ix, y, iw, tr("Element not recognized. Use a symbol (U), a name (uranium) or an atomic number (92)."), a.font(14, 400), a.T.Mute)
 	} else {
-		lbl := fmt.Sprintf("%d nuclide", len(rows))
-		if len(rows) != 1 {
-			lbl += "s"
-		}
+		lbl := trn("{0} nuclide|{0} nuclides", len(rows))
 		if len(rows) > 200 {
-			lbl += " (first 200 shown)"
+			lbl += " " + tr("(first 200 shown)")
 		}
 		fb := a.font(17, 700)
 		c.Text(ix, y+a.d(5), lbl, a.T.Ink, fb)
 		rr := rows
-		a.button(c, ix+c.TW(lbl, fb)+a.d(14), y, "Copy as CSV", false, false, func() {
+		a.button(c, ix+c.TW(lbl, fb)+a.d(14), y, tr("Copy as CSV"), false, false, func() {
 			l := []string{"nuclide,Z,N,A,half_life_s,half_life,decay_modes,natural_abundance_percent,main_gamma_keV"}
 			for _, n := range rr {
 				hs := "stable"
@@ -805,7 +802,7 @@ func (a *App) paintFinder(c Canvas, x0, y, cw int) int {
 		y += a.d(44)
 		c1, c2, c3, c4 := ix, ix+iw*25/100, ix+iw*48/100, ix+iw*76/100
 		fh := a.font(13, 600)
-		for i, t := range []string{"Nuclide", "Half-life", "Decays by", "Main γ"} {
+		for i, t := range []string{tr("Nuclide"), tr("Half-life"), tr("Decays by"), tr("Main γ")} {
 			c.Text([]int{c1, c2, c3, c4}[i], y, t, a.T.Mute, fh)
 		}
 		y += a.d(22)
@@ -819,7 +816,7 @@ func (a *App) paintFinder(c Canvas, x0, y, cw int) int {
 			}
 			lb := nm(n)
 			if n.Model {
-				lb += " (est.)"
+				lb += " (" + tr("est.") + ")"
 			}
 			c.Text(c1, y, lb, a.T.Acc, fl)
 			c.Text(c2, y, hlS(n, true), a.T.Ink, f)
@@ -829,7 +826,7 @@ func (a *App) paintFinder(c Canvas, x0, y, cw int) int {
 					ms = append(ms, ML[m.M])
 				}
 			}
-			md := "stable"
+			md := tr("stable")
 			if len(ms) > 0 {
 				md = strings.Join(ms, ", ")
 			}
@@ -874,25 +871,25 @@ func (a *App) paintConv(c Canvas, x0, y, cw int) int {
 	c.Fill(x0, y, cw, a.d(3), a.T.Ink)
 	ix, iw := x0+a.d(16), cw-a.d(32)
 	y += a.d(16)
-	c.Text(ix, y, "Unit converter", a.Head, a.font(22, 700))
+	c.Text(ix, y, tr("Unit converter"), a.Head, a.font(22, 700))
 	y += a.d(40)
 	q := a.curUQ()
 	var qm, um []MenuItem
 	for i, u := range UQS {
-		qm = append(qm, MenuItem{Label: u.Name, ID: 3800 + i, Checked: u.Name == q.Name})
+		qm = append(qm, MenuItem{Label: tr(u.Name), ID: 3800 + i, Checked: u.Name == q.Name})
 	}
 	from := q.Units[0]
 	for i, u := range q.Units {
-		um = append(um, MenuItem{Label: u[0].(string), ID: 3900 + i, Checked: u[0].(string) == a.uF})
+		um = append(um, MenuItem{Label: tr(u[0].(string)), ID: 3900 + i, Checked: u[0].(string) == a.uF})
 		if u[0].(string) == a.uF {
 			from = u
 		}
 	}
 	bx := ix
-	bx += a.unitBtn(c, bx, y+a.d(20)-1, q.Name, qm) + a.d(14)
-	a.field(c, FConv, bx, y, a.d(140), "Value")
+	bx += a.unitBtn(c, bx, y+a.d(20)-1, tr(q.Name), qm) + a.d(14)
+	a.field(c, FConv, bx, y, a.d(140), tr("Value"))
 	bx += a.d(146)
-	a.unitBtn(c, bx, y+a.d(20)-1, from[0].(string), um)
+	a.unitBtn(c, bx, y+a.d(20)-1, tr(from[0].(string)), um)
 	y += a.d(62)
 	v := atof(a.Fields[FConv].Text)
 	if !math.IsNaN(v) {
@@ -900,16 +897,25 @@ func (a *App) paintConv(c Canvas, x0, y, cw int) int {
 		f := a.font(15, 400)
 		fb := a.font(15, 700)
 		for _, u := range q.Units {
-			c.Text(ix, y, u[0].(string), a.T.Mute, f)
+			c.Text(ix, y, tr(u[0].(string)), a.T.Mute, f)
 			c.Text(ix+a.d(140), y, sci(base/u[1].(float64)), a.T.Ink, fb)
 			y += a.d(28)
 			c.Line(ix, y-a.d(5), ix+mini(iw, a.d(420)), y-a.d(5), a.T.Line, 1, false)
 		}
 		if q.Name == "Absorbed dose" || q.Name == "Dose equivalent" {
-			y = a.para(c, ix, y+a.d(6), iw, "Gy and rad measure absorbed energy; Sv and rem weight it by radiation type. For gamma and beta radiation 1 Gy ≈ 1 Sv.", a.font(13, 400), a.T.Mute)
+			y = a.para(c, ix, y+a.d(6), iw, tr("Gy and rad measure absorbed energy; Sv and rem weight it by radiation type. For gamma and beta radiation 1 Gy ≈ 1 Sv."), a.font(13, 400), a.T.Mute)
 		}
 	}
 	y += a.d(12)
 	c.Frame(x0, top, cw, y-top, a.T.Line, 1)
 	return y
+}
+
+// gammaCount is how many nuclides have gamma lines listed.
+func gammaCount() int {
+	m := map[*Nuc]bool{}
+	for _, g := range GLINES {
+		m[g.N] = true
+	}
+	return len(m)
 }

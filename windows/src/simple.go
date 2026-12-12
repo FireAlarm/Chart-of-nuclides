@@ -54,9 +54,9 @@ func (a *App) elCol(z int) uint32 {
 var simEl = 26
 
 func (a *App) paintSimple(c Canvas, x0, y, cw int) int {
-	c.Text(x0, y, "Elements", a.Head, a.font(30, 700))
+	c.Text(x0, y, tr("Elements"), a.Head, a.font(30, 700))
 	bx := x0 + cw
-	for _, o := range [][2]string{{"stab", "By stability"}, {"cat", "By group"}} {
+	for _, o := range [][2]string{{"stab", tr("By stability")}, {"cat", tr("By group")}} {
 		k := o[0]
 		w := c.TW(o[1], a.font(14, 600)) + a.d(26)
 		bx -= w
@@ -160,7 +160,7 @@ func (a *App) simInfo(c Canvas, x, y, w int) int {
 	c.Text(x+a.d(14)+ts+a.d(16), y+a.d(14), NAME[z], a.Head, a.font(28, 700))
 	c.Text(x+a.d(14)+ts+a.d(16), y+a.d(52), stabOf(z).Name, a.T.Mute, a.font(14, 400))
 	y += ts + a.d(16)
-	stl := "none"
+	stl := tr("none")
 	if len(st) > 0 {
 		var as []string
 		for _, n := range st {
@@ -169,23 +169,23 @@ func (a *App) simInfo(c Canvas, x, y, w int) int {
 		stl = fmt.Sprintf("%d (%s)", len(st), strings.Join(as, ", "))
 	}
 	common := "—"
-	lab := "Longest-lived isotope"
+	lab := tr("Longest-lived isotope")
 	if len(nat) > 0 {
-		lab = "Most common isotope"
+		lab = tr("Most common isotope")
 		common = fmt.Sprintf("%s (%s%%)", nm(nat[0]), prec(nat[0].Ab, 6))
 	} else if longest != nil {
 		common = nm(longest) + " (" + hlS(longest, false) + ")"
 	}
-	avg := "— (not found in nature)"
+	avg := "— " + tr("(not found in nature)")
 	if len(nat) > 0 {
 		s, t := 0.0, 0.0
 		for _, n := range nat {
 			s += float64(n.A) * n.Ab
 			t += n.Ab
 		}
-		avg = strconv.FormatFloat(s/t, 'f', 2, 64) + " (weighted by abundance)"
+		avg = strconv.FormatFloat(s/t, 'f', 2, 64) + " " + tr("(weighted by natural abundance)")
 	}
-	rows := [][2]string{{"Atomic number", zs}, {"Group", catOf(z).Name}, {"Stable isotopes", stl}, {"Isotopes with measured data", strconv.Itoa(ev)}, {"Isotopes in this chart", strconv.Itoa(len(iso)) + " (incl. estimates)"}, {lab, common}, {"Average mass number", avg}}
+	rows := [][2]string{{tr("Atomic number"), zs}, {tr("Group"), catOf(z).Name}, {tr("Stable isotopes"), stl}, {tr("Isotopes with measured data"), strconv.Itoa(ev)}, {tr("Isotopes in this chart"), strconv.Itoa(len(iso)) + " " + tr("(incl. estimates)")}, {lab, common}, {tr("Average mass number"), avg}}
 	f := a.font(15, 400)
 	fl := a.font(14, 500)
 	lw := w * 42 / 100
@@ -201,9 +201,9 @@ func (a *App) simInfo(c Canvas, x, y, w int) int {
 	}
 	y += a.d(14)
 	if len(nat) > 0 {
-		y = a.section(c, ix, y, iw, "Natural mix", 18)
+		y = a.section(c, ix, y, iw, tr("Natural mix"), 18)
 		for _, n := range nat {
-			st := "stable"
+			st := tr("stable")
 			if n.HL != INF {
 				st = hlS(n, true)
 			}
@@ -220,8 +220,8 @@ func (a *App) simInfo(c Canvas, x, y, w int) int {
 	}
 	bb := best
 	bx := ix
-	bx += a.button(c, bx, y, "Open in full chart", true, false, func() { a.setTab(TabChart); a.pick(bb, true) }) + a.d(8)
-	a.button(c, bx, y, "Decay chain", false, false, func() { a.setTab(TabChains); a.chooseEl(z, bb) })
+	bx += a.button(c, bx, y, tr("Open in full chart"), true, false, func() { a.setTab(TabChart); a.pick(bb, true) }) + a.d(8)
+	a.button(c, bx, y, tr("Decay chain"), false, false, func() { a.setTab(TabChains); a.chooseEl(z, bb) })
 	y += a.d(48)
 	c.Frame(x, top, w, y-top, a.T.Line, 1)
 	return y
