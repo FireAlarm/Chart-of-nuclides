@@ -33,6 +33,19 @@ About 500 radionuclides and all the stable nuclides use real measured values, bu
 
 **Don't use this for anything safety-critical.**
 
+## Verify the download
+
+SHA-256 of `ChartOfNuclides.exe` (built with Go 1.24.7):
+
+`6261fdb4768a3d7271e6cb79e2b1515729db1742be5e1c675abaef6c595fa7f5`
+
+To check on Windows, open PowerShell in the folder and run:
+
+    Get-FileHash ChartOfNuclides.exe
+
+Building from source with Go 1.24.7 and `build.bat` / `build.sh` produces an identical file.
+
+
 ## License
 
 MIT. Do whatever you want with it.
